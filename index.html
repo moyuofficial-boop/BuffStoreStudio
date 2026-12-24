@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="preload" as="image" fetchpriority="high" imagesrcset="buff-gallery-v1/project-23-640.webp 640w, buff-gallery-v1/project-23-960.webp 960w, buff-gallery-v1/project-23-1440.webp 1440w" imagesizes="(max-width: 900px) calc(82vw - 29.52px), (max-width: 1660px) max(296px, calc(41vw - 207px)), 540px">
+  <template id="galleryPreload">
+    <link rel="preload" as="image" fetchpriority="high" imagesrcset="buff-gallery-v1/project-23-640.webp 640w, buff-gallery-v1/project-23-960.webp 960w, buff-gallery-v1/project-23-1440.webp 1440w" imagesizes="(max-width: 900px) calc(82vw - 29.52px), (max-width: 1660px) max(296px, calc(41vw - 207px)), 540px">
+  </template>
+  <script>
+    const projectNumber = new URLSearchParams(location.search).get('project');
+    const initialProjectId = projectNumber === null ? '' : 'project-' + projectNumber;
+    if (initialProjectId) document.documentElement.classList.add('opening-project');
+    else document.head.append(document.getElementById('galleryPreload').content);
+  </script>
   <title>BuffStore Studio</title>
   <style>
     @font-face {
@@ -65,6 +73,7 @@
     .page { min-height: 100vh; }
     .view { display: none; }
     .view.active { display: block; }
+    .opening-project #homeView, .opening-project #heroTitle { display: none; }
 
     .sidebar {
       position: fixed;
@@ -172,6 +181,7 @@
     }
     .work-card.in-view { opacity: 1; transform: translateY(0); }
     .work-card { width: 100%; min-width: 0; }
+    .work-card > a { display: block; }
     .work-card:first-child { opacity: 1; transform: none; }
     .work-title {
       margin: 0 0 14px;
@@ -567,7 +577,7 @@
       const sizes = cover ? `width="${cover.width}" height="${cover.height}" data-original="${escapeAttr(original)}" sizes="${coverSizes}" ${prefix}srcset="${srcset}"` : '';
       const motion = cover?.anim ? `data-motion="${cover.anim}"` : '';
       const name = escapeAttr(item.title);
-      return `<article class="work-card home-small" id="${id}" style="--home-image-scale:${HOME_IMAGE_SCALE}"><a class="js-project-link" data-project="${id}"><h2 class="work-title">${name}</h2><div class="work-media ${item.cls}"><img decoding="async" fetchpriority="${first ? 'high' : eager ? 'auto' : 'low'}" ${motion} ${sizes} ${prefix}src="${escapeAttr(cover?.versions[0][1] || original)}" alt="${name}"></div></a></article>`;
+      return `<article class="work-card home-small" id="${id}" style="--home-image-scale:${HOME_IMAGE_SCALE}"><a href="?project=${id.slice('project-'.length)}" target="_blank" rel="noopener" aria-label="${name}（在新标签页打开）"><h2 class="work-title">${name}</h2><div class="work-media ${item.cls}"><img decoding="async" fetchpriority="${first ? 'high' : eager ? 'auto' : 'low'}" ${motion} ${sizes} ${prefix}src="${escapeAttr(cover?.versions[0][1] || original)}" alt="${name}"></div></a></article>`;
     }
 
     function watchMotion() {
@@ -714,7 +724,19 @@
       }
     }
 
+    function syncProjectUrl(id = '') {
+      document.title = id ? PROJECTS[id].title + ' | BuffStore Studio' : 'BuffStore Studio';
+      const url = new URL(location.href);
+      if (id) url.searchParams.set('project', id.slice('project-'.length));
+      else url.searchParams.delete('project');
+      if (url.href !== location.href && location.protocol !== 'file:') {
+        history.replaceState(history.state, '', url);
+      }
+    }
+
     function showHome() {
+      syncProjectUrl();
+      mountGallery();
       stopAndClearVideos(detailShell);
       stopAndClearVideos(allProjectsShell);
       detailView.classList.remove('active');
@@ -729,6 +751,7 @@
     function openProject(id) {
       const project = PROJECTS[id];
       if (!project) return;
+      syncProjectUrl(id);
       stopAndClearVideos(detailShell);
       stopAndClearVideos(allProjectsShell);
       heroTitle.style.display = 'none';
@@ -746,6 +769,7 @@
     }
 
     function openAllProjects() {
+      syncProjectUrl();
       stopAndClearVideos(detailShell);
       stopAndClearVideos(allProjectsShell);
       heroTitle.style.display = 'none';
@@ -764,10 +788,6 @@
     function mount() {
       desktopNavMount.innerHTML = renderNav();
       mobileNavMount.innerHTML = renderNav();
-      const homeLeftOrder = ['project-23','project-22','project-19','project-20','project-21','project-18','project-17','project-16','project-15','project-0','project-14','project-3','project-6','project-12','project-2','project-5'];
-      const homeRightOrder = ['project-7','project-11','project-4','project-10','project-8','project-13'];
-      homeLeft.innerHTML = homeLeftOrder.map(renderHomeCard).join('');
-      homeRight.innerHTML = homeRightOrder.map(renderHomeCard).join('');
 
       document.querySelectorAll('.js-project-link').forEach(link => link.addEventListener('click', (e) => {
         e.preventDefault();
@@ -792,6 +812,21 @@
       }
       if (mobileMenuClose) mobileMenuClose.addEventListener('click', closeMobileMenu);
 
+      // A project tab should not download the homepage gallery.
+      if (initialProjectId && PROJECTS[initialProjectId]) openProject(initialProjectId);
+      else {
+        if (initialProjectId) syncProjectUrl();
+        mountGallery();
+      }
+      document.documentElement.classList.remove('opening-project');
+    }
+
+    function mountGallery() {
+      if (homeLeft.childElementCount) return;
+      const homeLeftOrder = ['project-23','project-22','project-19','project-20','project-21','project-18','project-17','project-16','project-15','project-0','project-14','project-3','project-6','project-12','project-2','project-5'];
+      const homeRightOrder = ['project-7','project-11','project-4','project-10','project-8','project-13'];
+      homeLeft.innerHTML = homeLeftOrder.map(renderHomeCard).join('');
+      homeRight.innerHTML = homeRightOrder.map(renderHomeCard).join('');
       watchImages(homeView);
       watchMotion();
       if (!('IntersectionObserver' in window)) {
@@ -803,8 +838,6 @@
       }, { threshold: .08, rootMargin: '0px 0px 100px 0px' });
       document.querySelectorAll('.work-card').forEach(card => observer.observe(card));
     }
-
-    mount();
 
     // Original dimensions and mobile files, keyed by the original asset path.
     const imageInfo = {
@@ -1065,6 +1098,7 @@
       "mcd01_LONG_.jpg": [800,1349,"buff-gallery-v1/project-5-800.webp"],
       "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_01_09.Still005.webp": [3840,2160,"buff-gallery-v1/project-18-1440.webp"]
     };
+    mount();
   </script>
 </body>
 </html>

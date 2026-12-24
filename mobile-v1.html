@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <template id="galleryPreload">
+    <link rel="preload" as="image" fetchpriority="high" imagesrcset="buff-gallery-v1/project-23-640.webp 640w, buff-gallery-v1/project-23-960.webp 960w, buff-gallery-v1/project-23-1440.webp 1440w" imagesizes="(max-width: 900px) calc(82vw - 29.52px), (max-width: 1660px) max(296px, calc(41vw - 207px)), 540px">
+  </template>
+  <script>
+    const phoneLayout=matchMedia('(max-width: 900px)');
+    const projectNumber = new URLSearchParams(location.search).get('project');
+    const initialProjectId = projectNumber === null ? '' : 'project-' + projectNumber;
+    if (phoneLayout.matches) {
+      if (!initialProjectId && !new URLSearchParams(location.search).has('view')) {
+        const pre = document.createElement('link');
+        pre.rel='preload';pre.as='image';pre.media='(orientation:portrait)';pre.href='buff-mobile-v1/portrait-23.webp';
+        document.head.append(pre);
+      }
+    }
+    else if (initialProjectId) document.documentElement.classList.add('opening-project');
+    else document.head.append(document.getElementById('galleryPreload').content);
+  </script>
+  <title>BuffStore Studio</title>
+  <style>
+    @font-face {
+      font-family: 'SpaceMonoCustom';
+      src: url('./fonts/SpaceMono-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #000;
+      --text: #fff;
+      --muted: #d5d5d5;
+      --soft: #a6a6a6;
+      --hover: #8d8d8d;
+      --sidebar-left: 34px;
+      --sidebar-top: 52px;
+      --sidebar-width: 230px;
+      --content-left-gap: 78px;
+      --content-top: 54px;
+      --content-right: 44px;
+      --grid-gap-x: 120px;
+      --grid-gap-y: 92px;
+      --title-size: 18px;
+      --detail-title: 28px;
+      --logo-width: 112px;
+      --detail-max: 1360px;
+      --gallery-scale: 1;
+      --w-1: calc(605px * var(--gallery-scale));
+      --w-2: calc(583px * var(--gallery-scale));
+      --w-3: calc(463px * var(--gallery-scale));
+      --w-4: calc(696px * var(--gallery-scale));
+      --w-5: calc(715px * var(--gallery-scale));
+      --w-6: calc(547px * var(--gallery-scale));
+      --w-7: calc(607px * var(--gallery-scale));
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a, button {
+      color: inherit;
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      font: inherit;
+    }
+    a:hover, button:hover { color: var(--hover); }
+    img, video { display: block; width: 100%; height: auto; }
+
+    .page { min-height: 100vh; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .opening-project #homeView, .opening-project #heroTitle { display: none; }
+
+    .sidebar {
+      position: fixed;
+      top: var(--sidebar-top);
+      left: var(--sidebar-left);
+      width: var(--sidebar-width);
+      height: calc(100vh - var(--sidebar-top) - 26px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 30;
+    }
+    .logo {
+      display: inline-block;
+      width: var(--logo-width);
+      line-height: 0;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+    .nav-group { margin-bottom: 28px; }
+    .group-title, .group-link {
+      display: block;
+      font-size: 15px;
+      line-height: 1.28;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .group-link .cn {
+      display: block;
+      font-size: 13px;
+      line-height: 1.26;
+      font-weight: 400;
+    }
+    .nav-list { list-style: none; }
+    .nav-list li {
+      margin-bottom: 3.6px;
+      transition: margin .18s ease;
+    }
+    .nav-list li.active-item { margin-top: 14.4px; margin-bottom: 19.2px; }
+
+    .sidebar .nav-list li { margin-bottom: 5.4px; }
+    .sidebar .nav-list li.active-item { margin-top: 21.6px; margin-bottom: 28.8px; }
+    .nav-link {
+      display: inline-block;
+      font-size: 15px;
+      line-height: 1.28;
+      white-space: normal;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .18s ease, color .18s ease;
+      transform-origin: left center;
+    }
+    .nav-link .cn {
+      display: block;
+      font-size: 13px;
+      line-height: 1.26;
+      font-weight: 400;
+    }
+    .nav-link.active {
+      color: var(--soft);
+      transform: scale(1.4);
+      position: relative;
+      z-index: 2;
+    }
+    .sidebar-footer {
+      font-size: 14px;
+      line-height: 1.35;
+      color: var(--muted);
+      padding-top: 16px;
+    }
+
+    .hero-title {
+      margin-left: calc(var(--sidebar-left) + var(--sidebar-width) + var(--content-left-gap));
+      padding-top: 12px;
+      padding-right: var(--content-right);
+      font-size: clamp(84px, 13vw, 220px);
+      line-height: .88;
+      letter-spacing: -.06em;
+      font-weight: 700;
+    }
+    .content {
+      margin-left: calc(var(--sidebar-left) + var(--sidebar-width) + var(--content-left-gap));
+      padding-top: var(--content-top);
+      padding-right: var(--content-right);
+      padding-bottom: 80px;
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: minmax(360px, 1fr) minmax(360px, 1fr);
+      column-gap: var(--grid-gap-x);
+      align-items: start;
+    }
+    .works-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--grid-gap-y);
+    }
+    .works-col.right { padding-top: 188px; }
+    .work-card {
+      display: block;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .work-card.in-view { opacity: 1; transform: translateY(0); }
+    .work-card { width: 100%; min-width: 0; }
+    .work-card > a { display: block; }
+    .work-card:first-child { opacity: 1; transform: none; }
+    .work-title {
+      margin: 0 0 14px;
+      font-size: var(--title-size);
+      color: var(--muted);
+      line-height: 1.14;
+    }
+    .work-media { width: 100%; max-width: 100%; }
+    .work-card.home-small .work-media {
+      transform: scale(var(--home-image-scale, 1));
+      transform-origin: top left;
+    }
+    .work-card.home-small {
+      min-height: 40px;
+    }
+    .work-media.w-1 { width: min(var(--w-1), 100%); }
+    .work-media.w-2 { width: min(var(--w-2), 100%); }
+    .work-media.w-3 { width: min(var(--w-3), 100%); }
+    .work-media.w-4 { width: min(var(--w-4), 100%); }
+    .work-media.w-5 { width: min(var(--w-5), 100%); }
+    .work-media.w-6 { width: min(var(--w-6), 100%); }
+    .work-media.w-7 { width: min(var(--w-7), 100%); }
+
+    .detail-shell { max-width: var(--detail-max); padding-right: 18px; }
+    .detail-back {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .detail-intro {
+      display: grid;
+      grid-template-columns: minmax(420px, 760px) minmax(260px, 1fr);
+      gap: 44px 56px;
+      align-items: start;
+      margin-bottom: 58px;
+    }
+    .detail-intro > div:last-child { padding-top: 58px; }
+    .detail-heading {
+      margin-bottom: 22px;
+      font-size: var(--detail-title);
+      line-height: 1.08;
+    }
+    .detail-copy {
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+      white-space: pre-line;
+      font-family: 'SpaceMonoCustom', 'Space Mono', monospace;
+    }
+    .detail-copy-wide { max-width: none; width: 100%; }
+    .detail-block { margin-bottom: 58px; }
+    .detail-video-placeholder { position: relative; }
+    .detail-video-label {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #fff;
+      background: rgba(0,0,0,.62);
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    .detail-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .detail-stack { display: grid; gap: 16px; }
+
+    .allprojects-heading {
+      margin-bottom: 26px;
+      font-size: 28px;
+      line-height: 1.08;
+    }
+    .allprojects-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 22px 18px;
+    }
+    .video-meta {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.28;
+      font-size: 14px;
+    }
+    .video-meta .cn {
+      display: block;
+      font-size: 12px;
+      line-height: 1.24;
+      color: var(--soft);
+    }
+    .video-poster {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111;
+      border: 1px solid rgba(255,255,255,.08);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      appearance: none;
+    }
+    .video-poster img,
+    .video-poster-fallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      background: #000;
+    }
+    .detail-block video { aspect-ratio: auto 16 / 9; background: #111; }
+    .video-thumb video { aspect-ratio: auto 16 / 9; }
+    .video-poster img { z-index: 1; color: transparent; font-size: 0; line-height: 0; }
+    .video-poster::after {
+      content: 'Play video';
+      position: absolute;
+      font-size: 13px;
+      letter-spacing: .02em;
+      color: var(--muted);
+      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.32);
+      z-index: 2;
+    }
+
+    .mobile-header { display: none; }
+
+    @media (max-width: 1320px) {
+      :root {
+        --sidebar-left: 24px;
+        --sidebar-width: 210px;
+        --content-left-gap: 54px;
+        --grid-gap-x: 68px;
+        --gallery-scale: .84;
+      }
+    }
+    @media (max-width: 1200px) { .allprojects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1100px) {
+      :root { --gallery-scale: .72; --grid-gap-x: 52px; --grid-gap-y: 74px; }
+    }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .mobile-header {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(0,0,0,.98);
+        padding: 20px 18px 14px;
+      }
+      .mobile-bar { display: flex; align-items: center; justify-content: space-between; }
+      .mobile-logo { width: 86px; line-height: 0; cursor: pointer; }
+      .mobile-toggle { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+      .mobile-menu { display: none; padding-top: 14px; }
+      .mobile-menu.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(0,0,0,.985);
+        padding: 22px 18px 28px;
+        overflow-y: auto;
+      }
+      .mobile-menu-close { display: inline-block; margin-bottom: 20px; cursor: pointer; }
+      .hero-title {
+        margin-left: 0;
+        padding: 8px 18px 10px;
+        font-size: clamp(56px, 16vw, 110px);
+      }
+      .content { margin-left: 0; padding: 18px 18px 36px; }
+      .works-grid { display: flex; flex-direction: column; gap: 34px; }
+      .works-col { display: contents; }
+      .works-col.right { padding-top: 0; }
+      .work-media, .work-media.w-1, .work-media.w-2, .work-media.w-3, .work-media.w-4, .work-media.w-5, .work-media.w-6, .work-media.w-7 { width: 100%; }
+      .detail-intro { grid-template-columns: 1fr; gap: 22px; margin-bottom: 34px; }
+      .detail-intro > div:last-child { padding-top: 0; }
+      .detail-two-col { grid-template-columns: 1fr; }
+      .allprojects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+    }
+  </style>
+  <style>
+#studio { display:none; }
+@media (max-width:900px) {
+  html { scroll-behavior:auto; }
+  body { background:white; color:#080808; }
+  body > .page, body > .mobile-header { display:none; }
+  #studio {
+    display:block;
+    --safe: max(16px,env(safe-area-inset-bottom,0px));
+    --top: max(16px,env(safe-area-inset-top,0px));
+    --side: max(16px,env(safe-area-inset-left,0px));
+    --right: max(16px,env(safe-area-inset-right,0px));
+    --mono: 'SpaceMonoCustom','Courier New',monospace;
+    --film: clamp(52px,16vw,112px);
+    --step: max(100vw, calc(6.75 * var(--film)));
+    --inset: min(23vw,112px);
+    min-height:100dvh;
+  }
+  #studio a, #studio button { cursor:pointer; -webkit-tap-highlight-color:transparent; color:inherit; }
+  #studio :focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+  #studio .mono { font:400 12px/1.1 var(--mono); letter-spacing:-.035em; text-transform:uppercase; }
+  #studio .dock { position:fixed; z-index:30; left:var(--side); bottom:var(--safe); color:white; font-size:12px; }
+  #studio .dock-line { display:flex; align-items:center; width:198px; background:#000; padding:0 6px; justify-content:space-between; }
+  #studio .dock-line a { display:flex; align-items:center; min-height:21px; position:relative; color:#acacac; white-space:nowrap; }
+  #studio .dock-line a[aria-current] { color:#fff; font-weight:bold; }
+  #studio .dock-line a::before { position:absolute; inset:-9px -5px; content:''; }
+  #studio .dock-line.options { width:156px; margin-left:84px; }
+  #studio .dock-line.options a::before { inset:-8px -5px 0; }
+  #studio .options + .dock-line a::before { top:0; }
+  #studio .dock-line i { color:#fff; font-style:normal; }
+  #studio .stage { position:fixed; inset:0; background:#101010; overflow:hidden; user-select:none; -webkit-user-select:none; }
+  #studio .stage-cover { position:absolute; inset:0; touch-action:pinch-zoom; -webkit-touch-callout:none; }
+  #studio .stage-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .44s ease; pointer-events:none; }
+  #studio .stage-cover img.waiting { opacity:0; }
+  #studio .rail {
+    position:absolute; inset:auto 0 calc(var(--safe) + 37px);
+    display:flex; height:calc(var(--film) + 46px); align-items:end;
+    overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none;
+    scroll-padding-left:var(--inset); overscroll-behavior-x:contain;
+    touch-action:pan-x pinch-zoom;
+  }
+  #studio .rail::-webkit-scrollbar { display:none; }
+  #studio .cell { display:block; flex:0 0 var(--step); scroll-snap-align:start; scroll-snap-stop:always; height:100%; position:relative; }
+  #studio .cell:first-child { scroll-snap-align:end; }
+  #studio .cell img { display:block; position:absolute; inset:auto 0 0; height:var(--film); width:100%; object-fit:cover; pointer-events:none; background:#161616; }
+  #studio .cell:not([aria-current]) img { filter:brightness(.67); }
+  #studio .cell::after { position:absolute; left:0; top:calc(46px - 18px); bottom:-72px; border-left:1px solid #ffffff60; content:''; pointer-events:none; }
+  #studio .cell-label { display:inline-flex; gap:9px; background:#000; color:white; align-items:center; padding:3px 7px;
+    position:absolute; left:0; bottom:calc(var(--film) + 18px); white-space:nowrap; opacity:0; transition:opacity .24s; }
+  #studio .cell-label span { color:#adadad; }
+  #studio .cell[aria-current] .cell-label { opacity:1; }
+  #studio .frame-title { position:absolute; display:flex; align-items:center; justify-content:space-between; gap:6px;
+    z-index:3; left:var(--side); right:var(--right); top:16px; background:white; color:black; min-height:19px; padding:3px 6px; }
+  #studio .frame-title span:last-child { text-align:right; }
+  #studio .grid-page { background:#000; padding-bottom:calc(64px + var(--safe)); }
+  #studio .tile { position:relative; display:block; aspect-ratio:10/7; overflow:hidden; background:#101010; }
+  #studio .tile img { width:100%; height:100%; object-fit:cover; }
+  #studio .tile:first-child img { object-position:39% center; }
+  #studio .tile::after { content:''; background:#000; opacity:.43; position:absolute; inset:0; transition:opacity .38s; }
+  #studio .tile .frame-title { opacity:.58; transition:opacity .38s; }
+  #studio .tile.lit::after,#studio .tile:focus-visible::after { opacity:0; }
+  #studio .tile.lit .frame-title,#studio .tile:focus-visible .frame-title { opacity:1; }
+  #studio .index-page { padding:var(--top) var(--right) calc(94px + var(--safe)) var(--side); }
+  #studio .list-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:10px 0; border-bottom:1px solid #ccc; }
+  #studio .list-row span:last-child { text-align:right; color:#555; }
+  #studio .list-row:first-child { border-top:1px solid #111; }
+  #studio .list-row:active { background:#111; color:white; }
+  #studio .list-row:active span { color:inherit; }
+  #studio .about { padding:var(--top) var(--right) calc(80px + var(--safe)) var(--side); }
+  #studio .about-logo { filter:invert(1); width:104px; margin-bottom:42px; }
+  #studio .about p, #studio .detail-copy { color:#070707; font:400 clamp(19px,5.12vw,28px)/1.26 'Helvetica Neue',Arial,sans-serif; letter-spacing:-.035em; }
+  #studio .about .mono { display:block; margin:56px 0 16px; }
+  #studio .about .social { font-size:14px; line-height:2.05; text-transform:uppercase; font-weight:600; }
+  #studio .about .social a { display:block; width:fit-content; }
+  #studio .case { position:relative; padding-bottom:calc(72px + var(--safe)); min-height:100dvh; }
+  #studio .case .frame-title { position:fixed; top:var(--top); }
+  #studio .case .detail-intro { display:flex; flex-direction:column; gap:0; margin:0; }
+  #studio .case .detail-heading, #studio .case .detail-back, #studio .detail-video-label { display:none; }
+  #studio .case .detail-hero img { width:100%; max-height:88svh; object-fit:cover; }
+  #studio .case .detail-block { margin:0; }
+  #studio .case .detail-two-col { gap:0; }
+  #studio .case .detail-copy { max-width:none; white-space:pre-line; font-size:clamp(18px,4.95vw,25px); letter-spacing:-.025em; line-height:1.37; overflow-wrap:anywhere; padding:clamp(56px,18vw,90px) var(--right) clamp(56px,18vw,90px) var(--side); }
+  #studio .case .detail-copy:lang(zh-CN) { line-height:1.45; }
+  #studio .case .detail-block:has(video) { padding:0 12.5% 16vw; }
+  #studio .case .detail-two-col:has(video) { gap:16px; }
+  #studio .case video { width:100%; display:block; background:#090909; }
+  #studio .case .detail-block > img { width:100%; height:auto; }
+  #studio .case-end { padding:36px var(--side); display:flex; justify-content:space-between; align-items:center; }
+  #studio .case-end a { padding:12px 0; }
+  #studio .films .allprojects-heading, #studio .films .detail-back { display:none; }
+  #studio .films { padding:var(--top) var(--right) calc(90px + var(--safe)) var(--side); }
+  #studio .films .detail-shell { padding:0; }
+  #studio .films .video-meta { color:#111; }
+  #studio .films .video-meta .cn { color:#555; }
+  #studio .films .video-poster::after { color:white; }
+}
+@media (max-width:900px) and (max-height:460px) {
+  #studio { --film:clamp(42px,14dvh,64px); }
+  #studio .rail { bottom:calc(var(--safe) + 33px); }
+  #studio .cell-label { bottom:calc(var(--film) + 10px); }
+}
+@media (max-width:360px) {
+  #studio { --inset:14vw; }
+  #studio .mono { font-size:11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #studio *, #studio *::after { transition:none!important; }
+}
+  </style>
+</head>
+<body>
+  <main id="studio"></main>
+  <header class="mobile-header">
+    <div class="mobile-bar">
+      <a class="mobile-logo js-home" aria-label="Buff Store Studio Home"><img width="5318" height="3397" decoding="async" data-original="logo2-black-ezgif.com-png-to-webp-converter.webp" src="buff-gallery-v1/logo-360.webp" alt="Buff Store Studio logo"></a>
+      <button class="mobile-toggle" id="mobileToggle" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="mobile-menu-close" id="mobileMenuClose">Close</button>
+      <div id="mobileNavMount"></div>
+      <div class="sidebar-footer">©2026 Buff Store Studio<br>China Sichuan, Korea Seoul,<br>Japan Tokyo</div>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="sidebar">
+      <div>
+        <a class="logo js-home" aria-label="Buff Store Studio Home"><img width="5318" height="3397" decoding="async" data-original="logo2-black-ezgif.com-png-to-webp-converter.webp" src="buff-gallery-v1/logo-360.webp" alt="Buff Store Studio logo"></a>
+        <div id="desktopNavMount"></div>
+      </div>
+      <div class="sidebar-footer">©2026 Buff Store Studio<br>China Sichuan, Korea Seoul,<br>Japan Tokyo</div>
+    </aside>
+
+    <section class="hero-title" id="heroTitle">BuffStore</section>
+
+    <main class="content">
+      <section class="view active" id="homeView"><section class="works-grid"><div class="works-col left" id="homeLeft"></div><div class="works-col right" id="homeRight"></div></section></section>
+      <section class="view" id="detailView"><div class="detail-shell" id="detailShell"></div></section>
+      <section class="view" id="allProjectsView"><div class="detail-shell" id="allProjectsShell"></div></section>
+    </main>
+  </div>
+
+  <script>
+    const NAV_NEW = [
+      {"id":"project-23","en":"CHAONENG × Xiao Zhan","cn":"超能 × 肖战"},
+      {"id":"project-22","en":"SKYPEOPLE × Jiang Qiming","cn":"SKYPEOPLE × 蒋奇明"},
+      {"id":"project-19","en":"Jaeger-LeCoultre | 2026 Campaign","cn":"积家手表｜2026 广告大片"},
+      {"id":"project-20","en":"PUBG × KUN | Campaign Film","cn":"PUBG × 蔡徐坤｜联名广告大片"},
+      {"id":"project-21","en":"LINING | LIREN 7","cn":"李宁｜利刃7"},
+      { id: 'project-18', en: 'Zigzag Music video | Zaoan', cn: 'Zigzag 音乐视频｜早安 Zaoan' },
+      { id: 'project-17', en: 'デコルテ | Decorte | 2026 AIGC', cn: '黛珂 ｜ 2026 AIGC' },
+      { id: 'project-16', en: 'ANMUXI | 2026', cn: '安慕希 ｜ 2026' },
+      { id: 'project-15', en: 'LEGO | AIGC Production', cn: '乐高｜AIGC 制作' },
+      { id: 'project-0', en: 'Cash App | RB2026', cn: 'Cash App | 红牛F1车队' },
+      { id: 'project-7', en: 'LINING | LIREN 6', cn: '李宁 | 利刃6' },
+      { id: 'project-14', en: 'OLD PULTENEY | AIGC', cn: '' },
+      { id: 'project-11', en: 'LININIG | LIREN 5V2', cn: '李宁 | 利刃5V2' },
+      { id: 'project-3', en: 'AIR&A-lin | 《Skyline》', cn: '天际线' },
+      { id: 'project-4', en: 'Apple | Wang Feifei 《Runaway》', cn: '苹果 | 王菲菲 Runaway' },
+      { id: 'project-6', en: 'Fu Sheng Yi Ling Long | Luo Yunxi', cn: '浮生忆玲珑 | 罗云熙' },
+      { id: 'project-10', en: 'Angela Chang | "Miguang World Tour"', cn: '张韶涵 | 「觅光世界巡演」' },
+      { id: 'project-12', en: 'Angela Chang | "Muggle"', cn: '张韶涵 | 「麻瓜」' }
+    ];
+    const NAV_PAST = [
+      { id: 'project-8', en: 'Panasonic | heater 2025', cn: '松下 | 2025款暖风机' },
+      { id: 'project-2', en: 'Flyco | Wang Yibo', cn: '飞科 | 王一博' },
+      { id: 'project-13', en: 'AromeManpo', cn: '馥郁满铺' },
+      { id: 'project-5', en: 'McDonald’s | The Powerpuff Girls', cn: '麦当劳 | 飞天小女警' }
+    ];
+
+    const HOME_IMAGE_SCALE = 0.82;
+
+    const GALLERY = {
+      'project-23': {"title":"CHAONENG × Xiao Zhan","cls":"w-1","src":"chaoneng/104_After_Sh69.webp","homeSrc":"chaoneng/104_After_Sh69.webp","col":"left"},
+      'project-22': {"title":"SKYPEOPLE × Jiang Qiming","cls":"w-1","src":"skypeople/CUT_055_before.webp","homeSrc":"skypeople/CUT_055_before.webp","col":"left"},
+      'project-21': {"title":"LINING | LIREN 7","cls":"w-1","src":"Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_22_11.Still005.webp","homeSrc":"Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_22_11.Still005.webp","col":"left"},
+      'project-20': {"title":"PUBG × KUN | Campaign Film","cls":"w-1","src":"PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_45_05.Still007.webp","homeSrc":"PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_45_05.Still007.webp","col":"left"},
+      'project-19': {"title":"Jaeger-LeCoultre | 2026 Campaign","cls":"w-1","src":"jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_52_00.Still007.webp","homeSrc":"jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_52_00.Still007.webp","col":"left"},
+      'project-17': { title: 'デコルテ | Decorte | 2026 AIGC', cls: 'w-1', src: 'dk/cover.png', homeSrc: 'dk/cover.png', col: 'left' },
+      'project-16': { title: 'ANMUXI | 2026', cls: 'w-1', src: 'anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_28_02.Still002.webp', homeSrc: 'anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_28_02.Still002.webp', col: 'left' },
+      'project-15': { title: 'LEGO | AIGC Production', cls: 'w-1', src: 'lego/LEGO.mp4.00_00_37_27.Still003.webp', homeSrc: 'lego/LEGO.mp4.00_00_37_27.Still003.webp', col: 'left' },
+      'project-0': { title: 'Cash App | RB2026', cls: 'w-1', src: 'VCARB2026/CASH APP_RB_long.webp', homeSrc: 'VCARB2026/CASH APP_RB_long.webp', col: 'left' },
+      'project-7': { title: 'LINING | LIREN 6', cls: 'w-1', src: 'liren6_zong.jpg', homeSrc: 'liren6_zong.jpg', col: 'right' },
+      'project-14': { title: 'OLD PULTENEY | AIGC', cls: 'w-1', src: 'ftn/微信图片_20260318010250_1548_3240.webp', homeSrc: 'ftn/微信图片_20260318010250_1548_3240.webp', col: 'left' },
+      'project-11': { title: 'LININIG | LIREN 5V2', cls: 'w-1', src: 'lining_liren5_02-ezgif.com-gif-to-webp-converter.webp', homeSrc: 'lining_liren5_02-ezgif.com-gif-to-webp-converter.webp', col: 'right' },
+      'project-3': { title: 'AIR&A-lin | 《Skyline》', cls: 'w-4', src: 'A_lin_air_01-ezgif.com-gif-to-webp-converter.webp', homeSrc: 'A_lin_air_01-ezgif.com-gif-to-webp-converter.webp', col: 'left' },
+      'project-4': { title: 'Apple | Wang Feifei 《Runaway》', cls: 'w-3', src: 'RUNAWAY_MV_4K_MOV_1219-ezgif.com-gif-to-webp-converter.webp', homeSrc: 'RUNAWAY_MV_4K_MOV_1219-ezgif.com-gif-to-webp-converter.webp', col: 'right' },
+      'project-6': { title: 'Fu Sheng Yi Ling Long | Luo Yunxi', cls: 'w-5', src: 'FSYLL_long_01.png', homeSrc: 'FSYLL_long_01.png', col: 'left' },
+      'project-10': { title: 'Angela Chang | "Miguang World Tour"', cls: 'w-2', src: 'ZSH_LONG_01.jpg', homeSrc: 'ZSH_LONG_01.jpg', col: 'right' },
+      'project-12': { title: 'Angela Chang | "Muggle"', cls: 'w-4', src: 'ZSH_LONG_02.jpg', homeSrc: 'ZSH_LONG_02.jpg', col: 'left' },
+      'project-8': { title: 'Panasonic | heater 2025', cls: 'w-7', src: 'panasonic_01.png', homeSrc: 'panasonic_01.png', col: 'right' },
+      'project-2': { title: 'Flyco | Wang Yibo', cls: 'w-2', src: 'flyco_01-ezgif.com-gif-to-webp-converter.webp', homeSrc: 'flyco_01-ezgif.com-gif-to-webp-converter.webp', col: 'left' },
+      'project-13': { title: 'AromeManpo', cls: 'w-5', src: 'FUYUMANPU.jpg', homeSrc: 'FUYUMANPU.jpg', col: 'right' },
+      'project-5': { title: 'McDonald’s | The Powerpuff Girls', cls: 'w-6', src: 'mcd01_LONG_.jpg', homeSrc: 'mcd01_LONG_.jpg', col: 'left' },
+      'project-18': { title: 'Zigzag Music video | Zaoan', cls: 'w-1', src: 'zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_01_09.Still005.webp', homeSrc: 'zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_01_09.Still005.webp', col: 'left' }
+    };
+
+    const PROJECTS = {
+      'project-23': {"title":"CHAONENG × Xiao Zhan","hero":"chaoneng/104_After_Sh69.webp","textFile":"chaoneng/超能.txt","video1":"https://res.cloudinary.com/dgbimi7vj/video/upload/v1793174664/%E8%B6%85%E8%83%BD%E6%A4%8D%E6%84%88-260608_100MB%E4%BB%A5%E5%86%85_jjbban.mp4","stack":["chaoneng/017_Before_Sh15.webp","chaoneng/018_After_Sh15.webp","chaoneng/019_Before_Sh16.webp","chaoneng/020_After_Sh16.webp","chaoneng/021_Before_Sh17.webp","chaoneng/022_After_Sh17.webp","chaoneng/045_Before_Sh30.webp","chaoneng/046_After_Sh30.webp","chaoneng/047_Before_Sh32.webp","chaoneng/048_After_Sh32.webp","chaoneng/049_Before_Sh33_v2.webp","chaoneng/050_After_Sh33_v2.webp","chaoneng/051_Before_Sh34.webp","chaoneng/052_After_Sh34.webp","chaoneng/053_Before_Sh35.webp","chaoneng/054_After_Sh35.webp","chaoneng/055_Before_Sh36.webp","chaoneng/056_After_Sh36.webp","chaoneng/057_Before_Sh37.webp","chaoneng/058_After_Sh37.webp","chaoneng/059_Before_Sh38.webp","chaoneng/060_After_Sh38.webp","chaoneng/061_Before_Sh39.webp","chaoneng/062_After_Sh39.webp","chaoneng/063_Before_Sh42.webp","chaoneng/064_After_Sh42.webp","chaoneng/065_Before_Sh43.webp","chaoneng/066_After_Sh43.webp","chaoneng/067_Before_Sh44.webp","chaoneng/068_After_Sh44.webp","chaoneng/069_Before_Sh45.webp","chaoneng/070_After_Sh45.webp","chaoneng/071_Before_Sh46.webp","chaoneng/072_After_Sh46.webp","chaoneng/073_Before_Sh47.webp","chaoneng/074_After_Sh47.webp","chaoneng/075_Before_Sh49.webp","chaoneng/076_After_Sh49.webp","chaoneng/077_Before_Sh51.webp","chaoneng/078_After_Sh51.webp","chaoneng/079_Before_Sh52.webp","chaoneng/080_After_Sh52.webp","chaoneng/081_Before_Sh53.webp","chaoneng/082_After_Sh53.webp","chaoneng/083_Before_Sh54.webp","chaoneng/084_After_Sh54.webp","chaoneng/085_Before_Sh55.webp","chaoneng/086_After_Sh55.webp","chaoneng/087_Before_Sh56.webp","chaoneng/088_After_Sh56.webp","chaoneng/089_Before_Sh57.webp","chaoneng/090_After_Sh57.webp","chaoneng/091_Before_Sh58.webp","chaoneng/092_After_Sh58.webp","chaoneng/093_Before_Sh59.webp","chaoneng/094_After_Sh59.webp","chaoneng/095_Before_Sh62_v2.webp","chaoneng/096_After_Sh62_v2.webp","chaoneng/103_Before_Sh69.webp","chaoneng/104_After_Sh69.webp","chaoneng/105_Before_Sh70-L1.webp","chaoneng/106_After_Sh70-L1.webp","chaoneng/107_Before_Sh71.webp","chaoneng/108_After_Sh71.webp"]},
+      'project-22': {"title":"SKYPEOPLE × Jiang Qiming","hero":"skypeople/CUT_003_after.webp","textFile":"skypeople/skypeople.txt","video1":"https://res.cloudinary.com/dgbimi7vj/video/upload/v1792739514/KEEP_MY_WAY_FINAL_wtlz3n.mp4","videoRows":[["https://res.cloudinary.com/dgbimi7vj/video/upload/v1792739532/PRODUCT_ID_1_FINAL_u0muk0.mp4","https://res.cloudinary.com/dgbimi7vj/video/upload/v1792739498/PRODUCT_ID_4_FINAL_towg1c.mp4"],["https://res.cloudinary.com/dgbimi7vj/video/upload/v1792739498/PRODUCT_ID_2_FINAL_mfu24a.mp4","https://res.cloudinary.com/dgbimi7vj/video/upload/v1792739499/PRODUCT_ID_3_FINAL_oflr3j.mp4"]],"stack":["skypeople/CUT_005_compare.jpg","skypeople/CUT_008_compare.jpg","skypeople/CUT_009_compare.jpg","skypeople/CUT_013_compare.jpg","skypeople/CUT_015_compare.jpg","skypeople/CUT_016_compare.jpg","skypeople/CUT_019_compare.jpg","skypeople/CUT_020_compare.jpg","skypeople/CUT_023_compare.jpg","skypeople/CUT_024_compare.jpg","skypeople/CUT_025_compare.jpg","skypeople/CUT_026_compare.jpg","skypeople/CUT_027_compare.jpg","skypeople/CUT_028_compare.jpg","skypeople/CUT_029_compare.jpg","skypeople/CUT_032_compare.jpg","skypeople/CUT_033_compare.jpg","skypeople/CUT_035_compare.jpg","skypeople/CUT_036_compare.jpg","skypeople/CUT_037_compare.jpg","skypeople/CUT_039_compare.jpg","skypeople/CUT_041_compare.jpg","skypeople/CUT_044_compare.jpg","skypeople/CUT_046_compare.jpg","skypeople/CUT_047_compare.jpg","skypeople/CUT_048_compare.jpg","skypeople/CUT_049_compare.jpg","skypeople/CUT_050_compare.jpg","skypeople/CUT_051_compare.jpg","skypeople/CUT_052_compare.jpg","skypeople/CUT_052B_transition_compare.jpg","skypeople/CUT_053_compare.jpg","skypeople/CUT_054_compare.jpg","skypeople/CUT_055_compare.jpg","skypeople/PRODUCT_ID_1_CUT_001_compare.jpg"],"singleColumn":true},
+      'project-21': {"title":"LINING | LIREN 7","video1":"https://res.cloudinary.com/dgbimi7vj/video/upload/v1791976836/%E5%88%A9%E5%88%837_FINAL_4k_v2_%E5%8E%8B%E7%BC%A9_r5zx9j.mp4","stack":["Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_00_04.Still001.webp","Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_08_00.Still002.webp","Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_15_02.Still003.webp","Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_19_05.Still004.webp","Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_22_11.Still005.webp","Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_24_02.Still006.webp","Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_26_03.Still007.webp","Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_29_01.Still008.webp","Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_30_18.Still009.webp"],"videoFirst":true,"singleColumn":true,"textFile":"Liningliren7/liren7.txt"},
+      'project-20': {"title":"PUBG × KUN | Campaign Film","video1":"https://res.cloudinary.com/dgbimi7vj/video/upload/v1791971827/PUBGxKUN_online_Final_%E7%AE%80%E4%BD%93_v04_%E5%8E%8B%E7%BC%A9_jmavev.mp4","stack":["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_03_00.Still001.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_16_11.Still002.webp","PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_20_03.Still006.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.mp4.00_00_19_22.Still001.webp","PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_44_00.Still001.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_42_18.Still006.webp","PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_46_09.Still003.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_45_05.Still007.webp","PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_52_04.Still004.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_50_17.Still008.webp","PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_01_08_12.Still005.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_06_05.Still010.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_53_12.Still009.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_18_00.Still003.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_24_09.Still004.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_38_12.Still005.webp","PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_45_02.Still002.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_22_07.Still011.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_24_05.Still012.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_30_10.Still013.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_37_12.Still014.webp"],"videoFirst":true,"singleColumn":true,"mediaRows":[["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_03_00.Still001.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_16_11.Still002.webp"],["PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_20_03.Still006.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.mp4.00_00_19_22.Still001.webp"],["PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_44_00.Still001.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_42_18.Still006.webp"],["PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_46_09.Still003.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_45_05.Still007.webp"],["PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_52_04.Still004.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_50_17.Still008.webp"],["PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_01_08_12.Still005.webp","PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_06_05.Still010.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_53_12.Still009.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_18_00.Still003.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_24_09.Still004.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_38_12.Still005.webp"],["PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_45_02.Still002.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_22_07.Still011.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_24_05.Still012.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_30_10.Still013.webp"],["PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_37_12.Still014.webp"]],"textFile":"PUBG_CXK/PUBG.txt"},
+      'project-19': {"title":"Jaeger-LeCoultre | 2026 Campaign","video1":"https://res.cloudinary.com/dgbimi7vj/video/upload/v1791964029/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG_ysxz0s.mp4","stack":["jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_52_00.Still007.webp","jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_54_24.Still009.webp","jaeger/309JLC_F01519.mov.00_00_16_16.Still001.webp","jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_17_03.Still004.webp","jaeger/309JLC_F02108.mov.00_00_21_17.Still001.webp","jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_21_09.Still005.webp","jaeger/309JLC_F00320.mov.00_00_04_22.Still001.webp","jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_05_07.Still002.webp","jaeger/309JLC_F00710.mov.00_00_07_22.Still003.webp","jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_08_06.Still008.webp","jaeger/309JLC_F03112.mov.00_00_32_06.Still001.webp","jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_32_24.Still006.webp","jaeger/309JLC_D00913.mov.00_00_10_09.Still001.webp","jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_11_03.Still003.webp"],"videoFirst":true,"textFile":"jaeger/Jaeger.txt"},
+      'project-0': { title: 'Cash App | RB2026', hero: 'VCARB2026/CASH APP_RB_02.webp', intro: `It’s a great pleasure to collaborate with Cash App on my first overseas visual project.I have deeply integrated 3D dynamic motion design with AI-generated techniques, combining the seamless fund flow experience of Cash App with the extreme speed of Formula 1, creating a smooth, thrilling, and futuristic audio-visual experience.This work celebrates the outstanding performance of Red Bull RB Team in the 2026 season.\n\n很高兴与 Cash App 达成合作，这是我的首个海外视觉作品。我将3D 动态视觉与AI 生成技术深度融合，把 Cash App 便捷的资金流转体验与 F1 赛车的极致速度感相结合，打造出流畅丝滑、极速震撼、极具未来感的视听效果。以此作品祝贺红牛 RB 车队在 2026 赛季再创佳绩。`, video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773653155/VCARB_Launch_2026_jdqyiw.mp4', stack: ['VCARB2026/02_MAIN_COMP_16_9+(0-00-17-01).webp','VCARB2026/02_MAIN_COMP_16_9+(0-00-20-00).webp','VCARB2026/02_MAIN_COMP_16_9+(0-00-25-06).webp','VCARB2026/Car_12.webp','VCARB2026/CASH APP_RB_01.webp','VCARB2026/CASH APP_RB_02.webp','VCARB2026/CASH APP_RB_03.webp','VCARB2026/CASH APP_RB_04.webp','VCARB2026/CASH APP_RB_05.webp','VCARB2026/CASH APP_RB_06.webp','VCARB2026/CASH APP_RB_07.webp','VCARB2026/CASH APP_RB_08.webp'], randomize: true },
+      'project-2': { title: 'Flyco | Wang Yibo', hero: 'flyco_01-ezgif.com-gif-to-webp-converter.webp', intro: 'Flyco | Wang Yibo' },
+      'project-3': { title: 'AIR&A-lin | 《Skyline》', hero: 'skyline/A_lin_air_01-ezgif.com-gif-to-webp-converter.webp', textFile: 'skyline/skyline.txt', video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774341582/%E5%A4%A9%E9%99%85%E7%BA%BF-%E6%9C%89%E5%AD%97%E5%B9%95-com_gtlbm5.mp4', stack: ['skyline/skyline_03-ezgif.com-gif-to-webp-converter.webp','skyline/skyline_01-ezgif.com-gif-to-webp-converter.webp','skyline/skyline_02-ezgif.com-gif-to-webp-converter.webp'] },
+      'project-4': { title: 'Apple | Wang Feifei 《Runaway》', hero: 'apple/RUNAWAY_MV_4K_MOV_1219.mov.00_00_00_07.Still002.webp', intro: `𝑹𝑼𝑵𝑨𝑾𝑨𝒀 𝑴𝑽 - 𝑭𝑬𝑰𝑭𝑬𝑰 𝑾𝑨𝑵𝑮\nAIGC / CGI Production for Runaway MV by Wang feifei\nShot on iPhone17pro, Supported by Apple;\nClient: Apple`, video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773681921/RUNAWAY_MV_4K_MOV_1219_nw18gv.mp4', stack: ['apple/RUNAWAY_MV_4K_MOV_1219-ezgif.com-gif-to-webp-converter.webp','apple/wff_apple2-ezgif.com-gif-to-webp-converter.webp','apple/RUNAWAY_MV_4K_MOV_1219.mov.00_02_45_29.Still003.webp','apple/RUNAWAY_MV_4K_MOV_1219.mov.00_02_49_20.Still005.webp','apple/RUNAWAY_MV_4K_MOV_1219.00_00_03_17.Still001.webp','apple/RUNAWAY_MV_4K_MOV_1219_1-ezgif.com-gif-to-webp-converter.webp','apple/RUNAWAY_MV_4K_MOV_1219.mov.00_02_53_19.Still006.webp'] },
+      'project-5': { title: 'McDonald’s | The Powerpuff Girls', hero: 'mcd01_LONG_.jpg', intro: 'McDonald’s | The Powerpuff Girls' },
+      'project-6': { title: 'Fu Sheng Yi Ling Long | Luo Yunxi', hero: 'FSYLL/FSYLL_01v2-ezgif.com-gif-to-webp-converter.webp', textFile: 'FSYLL/FSYLL.txt', video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773650413/%E6%B5%AE%E7%94%9F%E5%BF%86%E7%8E%B2%E7%8F%91x%E7%BD%97%E4%BA%91%E7%86%99%E4%B8%A8_%E7%8E%B2%E7%8F%91%E5%B1%80_%E4%BB%A3%E8%A8%80%E4%BA%BATVC-%E5%B9%BF%E5%91%8A%E7%89%87-%E6%B8%B8%E6%88%8F-%E5%A8%B1%E4%B9%90%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_2_i24hmu.mp4', stack: ['FSYLL/FSYLL_02-ezgif.com-gif-to-webp-converter.webp','FSYLL/fusheng_01-ezgif.com-resize.webp','FSYLL/FSYLL_03.webp','FSYLL/FSYLL_04.webp','FSYLL/FSYLL_06.webp','FSYLL/FSYLL_07.webp'] },
+      'project-7': { title: 'LINING | LIREN 6', hero: 'liren6/1.webp', intro: `It is a great pleasure to cooperate with Li-Ning again. I have deeply integrated 3D dynamic vision and AI generation technology to showcase the performance breakdown of Li-Ning Blade 6 combat boots to the audience, creating a highly futuristic game interface effect.\n\n很高兴与李宁再次达成合作，我将 3D 动态视觉与 AI 生成技术深度融合，把李宁利刃 6 战靴的性能拆解呈现给观众，打造出极具未来感的游戏界面效果。`, video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773663754/liren6_FINAL_0910_MP4_wsm9bn.mp4', stack: ['liren6/2.webp','liren6/3.webp','liren6/4.webp','liren6/liren6_03.webp'] },
+      'project-8': { title: 'Panasonic | heater 2025', hero: 'panasonic_01.png', intro: 'Panasonic | heater 2025' },
+      'project-10': { title: 'Angela Chang | "Miguang World Tour"', hero: 'zzh/miguang_01-ezgif.com-optiwebp.webp', textFile: 'zzh/zzh.md', video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774424156/redpandacompress_pt1_l4smw1.mp4', video2: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774424286/redpandacompress_pt2_c3dm6e.mp4', stack: ['zzh/miguang_02-ezgif.com-optiwebp.webp','zzh/miguang_03-ezgif.com-optiwebp.webp','zzh/miguang_04-ezgif.com-optiwebp.webp','zzh/miguang_05-ezgif.com-optiwebp.webp','zzh/miguang_06-ezgif.com-optiwebp.webp','zzh/miguang_07-ezgif.com-optiwebp.webp','zzh/miguang_08-ezgif.com-optiwebp.webp'] },
+      'project-11': { title: 'LININIG | LIREN 5V2', hero: 'liren5v2/1.png', intro: `Li-Ning Blade 5 V2 New Launch — Beyond All-Round Excellence, Step Further.\n\n李宁利刃 5V2 全新上市 —— 全能之上 再进一步。`, video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773680900/%E5%8A%A8%E6%80%81%E8%AE%BE%E8%AE%A1_%E6%9D%8E%E5%AE%81Lining%E5%88%A9%E5%88%835V2%E5%85%A8%E6%96%B0%E4%B8%8A%E5%B8%82-%E5%85%A8%E8%83%BD%E4%B9%8B%E4%B8%8A%E5%86%8D%E8%BF%9B%E4%B8%80%E6%AD%A5-%E4%B8%89%E7%BB%B4CG-%E4%B8%89%E7%BB%B4%E5%8A%A8%E7%94%BB%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_pvrmhf.mp4', stack: ['liren5v2/9.png','liren5v2/lining_liren5_04-ezgif.com-gif-to-webp-converter.webp','liren5v2/5.png','liren5v2/4.png','liren5v2/3.png','liren5v2/lining_liren5_02-ezgif.com-gif-to-webp-converter.webp','liren5v2/lining_liren5_01-ezgif.com-gif-to-webp-converter.webp','liren5v2/8.png'] },
+      'project-12': { title: 'Angela Chang | "Muggle"', hero: 'zzh2/ZSH_07.webp', textFile: 'zzh2/zzh2.md', video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774683099/%E5%BC%A0%E9%9F%B6%E6%B6%B5_%E9%BA%BB%E7%93%9C_%E9%9F%B3%E4%B9%90%E5%89%A7%E6%83%85%E7%9F%AD%E7%89%87-%E9%9F%B3%E4%B9%90-%E5%A3%B0%E9%9F%B3-MV%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_1_dm3nvz.mp4', stack: ['zzh2/ZSH_09.webp','zzh2/ZSH_08.webp','zzh2/ZSH_010.webp','zzh2/ZSH_011.webp','zzh2/ZSH_LONG_02.webp'], singleColumn: true },
+      'project-13': { title: 'AromeManpo', hero: 'FUYUMANPU.jpg', intro: 'AromeManpo' },
+      'project-14': { title: 'OLD PULTENEY | AIGC', hero: 'ftn/微信图片_20260318010250_1548_3240.webp', intro: `We recently completed the full production of the Old Pulteney whisky commercial using an end-to-end AI workflow, transforming the uncontrollable links in film and television advertising into controllable, reusable and reliably deliverable processes.\nWhile the traditional production cycle takes one month, the AI workflow only requires 4 days, reducing overall production costs by 50%.\nThe end-to-end commercialization process for AI advertising has now been fully implemented, striking a balance between quality and efficiency ⚖️\nWishing Old Pulteney's Shenzhen event a complete success!祝富特尼深圳活动圆满成功！`, video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773764329/0313%E5%AF%8C%E7%89%B9%E5%B0%BCfinal_onz2fs.mp4', stack: ['ftn/微信图片_20260318010329_1554_3240.webp','ftn/微信图片_20260318010303_1552_3240.webp','ftn/微信图片_20260318010345_1559_3240.webp','ftn/微信图片_20260318010343_1557_3240.webp'] },
+      'project-15': { title: 'LEGO | AIGC Production', hero: 'lego/LEGO.mp4.00_00_40_25.Still004.webp', textFile: 'lego/lego.md', video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774865182/LEGO_v3ymib.mp4', stack: ['lego/LEGO.mp4.00_00_00_02.Still001.webp','lego/LEGO.mp4.00_00_24_23.Still002.webp','lego/LEGO.mp4.00_00_37_27.Still003.webp','lego/LEGO.mp4.00_00_50_02.Still005.webp'] },
+      'project-16': { title: 'ANMUXI | 2026', hero: 'anmuxi/X---_1-ezgif.com-gif-to-webp-converter.webp', textFile: 'anmuxi/anmuxi.md', video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1775201733/%E5%AE%89%E6%85%95%E5%B8%8C_x_%E7%99%BD%E9%B9%BF_%E4%BB%99%E4%BE%A0%E5%A4%A7%E7%89%87%E7%B2%BE%E5%BD%A9%E6%9D%A5%E8%A2%AD-%E5%B9%BF%E5%91%8A%E7%89%87-%E9%A4%90%E9%A5%AE%E9%A3%9F%E5%93%81%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_vbulsg.mp4', video2: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774948948/%E4%B8%8A%E6%B5%B7%E8%91%B5%E5%8F%8B_%E5%AE%89%E6%85%95%E5%B8%8C%E6%95%B4%E9%A2%97%E8%93%9D%E8%8E%93%E9%85%B8%E5%A5%B6_X_%E5%AE%8B%E9%9B%A8%E7%90%A6-%E5%B9%BF%E5%91%8A%E7%89%87-%E9%A4%90%E9%A5%AE%E9%A3%9F%E5%93%81%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_r3awgu.mp4', stack: ['anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_15_03.Still001.webp','anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_28_02.Still002.webp','anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_48_03.Still003.webp','anmuxi/上海葵友 安慕希整颗蓝莓酸奶 X 宋雨琦-广告片-餐饮食品视频-新片场.mp4.00_00_25_16.Still003.webp','anmuxi/X---_1-ezgif.com-gif-to-webp-converter.webp','anmuxi/上海葵友 安慕希整颗蓝莓酸奶 X 宋雨琦-广告片-餐饮食品视频-新片场.mp4.00_00_13_07.Still007.webp','anmuxi/上海葵友 安慕希整颗蓝莓酸奶 X 宋雨琦-广告片-餐饮食品视频-新片场.mp4.00_00_26_09.Still004.webp','anmuxi/x---_1-ezgif.com-gif-to-webp-converter.webp','anmuxi/x----ezgif.com-gif-to-webp-converter.webp','anmuxi/x---_2-ezgif.com-gif-to-webp-converter.webp'], singleColumn: true },
+      'project-17': { title: 'デコルテ | Decorte | 2026 AIGC', hero: 'dk/1-ezgif.com-gif-to-webp-converter.webp', textFile: 'dk/dk.md', video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1777356601/%E9%BB%9B%E7%8F%82_ng5llh.mov', stack: ['dk/2-ezgif.com-gif-to-webp-converter.webp','dk/3-ezgif.com-gif-to-webp-converter.webp','dk/4-ezgif.com-gif-to-webp-converter.webp','dk/5-ezgif.com-gif-to-webp-converter.webp','dk/6-ezgif.com-gif-to-webp-converter.webp'], singleColumn: true },
+      'project-18': { title: 'Zigzag Music video | Zaoan', hero: 'zaoan/4K带封面【成片】ZigZag 0521.mov.00_00_13_14.Still001.webp', textFile: 'zaoan/zaoan.txt', video1: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1779447744/ZigZag_0521_rfhrfu.mp4', stack: ['zaoan/4K带封面【成片】ZigZag 0521.mov.00_00_37_07.Still003.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_00_52_09.Still004.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_03_10.Still006.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_17_03.Still007.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_18_03.Still008.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_29_04.Still009.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_37_18.Still010.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_40_00.Still011.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_50_08.Still013.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_02_02_18.Still014.webp','zaoan/4K带封面【成片】ZigZag 0521.mov.00_02_09_17.Still015.webp'], singleColumn: true }
+    };
+
+    const ALL_PROJECTS = [
+      {"title":"LINING | LIREN 7","cn":"李宁｜利刃7","video":"https://res.cloudinary.com/dgbimi7vj/video/upload/v1791976836/%E5%88%A9%E5%88%837_FINAL_4k_v2_%E5%8E%8B%E7%BC%A9_r5zx9j.mp4","posterTime":8},
+      {"title":"PUBG × KUN | Campaign Film","cn":"PUBG × 蔡徐坤｜联名广告大片","video":"https://res.cloudinary.com/dgbimi7vj/video/upload/v1791971827/PUBGxKUN_online_Final_%E7%AE%80%E4%BD%93_v04_%E5%8E%8B%E7%BC%A9_jmavev.mp4","posterTime":3},
+      {"title":"Jaeger-LeCoultre | 2026 Campaign","cn":"积家手表｜2026 广告大片","video":"https://res.cloudinary.com/dgbimi7vj/video/upload/v1791964029/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG_ysxz0s.mp4","posterTime":52},
+      { title: 'Baidu Netdisk | Wu Lei', cn: '百度网盘｜吴磊', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774684267/%E7%99%BE%E5%BA%A6%E7%BD%91%E7%9B%9811%E5%91%A8%E5%B9%B4_%E5%90%B4%E7%A3%8A%E7%94%A8%E4%B8%8A%E4%BA%86_AI%E5%8A%A9%E7%90%86_-%E5%B9%BF%E5%91%8A%E7%89%87-%E4%BA%92%E8%81%94%E7%BD%91%E6%9C%8D%E5%8A%A1%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_hi6b97.mp4', posterTime: 19 },
+      { title: 'ANMUXI | 2026 Bai Lu', cn: '安慕希｜2026 白鹿', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1775201733/%E5%AE%89%E6%85%95%E5%B8%8C_x_%E7%99%BD%E9%B9%BF_%E4%BB%99%E4%BE%A0%E5%A4%A7%E7%89%87%E7%B2%BE%E5%BD%A9%E6%9D%A5%E8%A2%AD-%E5%B9%BF%E5%91%8A%E7%89%87-%E9%A4%90%E9%A5%AE%E9%A3%9F%E5%93%81%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_vbulsg.mp4' },
+      { title: 'ANMUXI | 2026 Song Yuqi', cn: '安慕希｜2026 宋雨琦', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774948948/%E4%B8%8A%E6%B5%B7%E8%91%B5%E5%8F%8B_%E5%AE%89%E6%85%95%E5%B8%8C%E6%95%B4%E9%A2%97%E8%93%9D%E8%8E%93%E9%85%B8%E5%A5%B6_X_%E5%AE%8B%E9%9B%A8%E7%90%A6-%E5%B9%BF%E5%91%8A%E7%89%87-%E9%A4%90%E9%A5%AE%E9%A3%9F%E5%93%81%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_r3awgu.mp4', posterTime: 1 },
+      { title: 'Yilian | Zhang Linghe', cn: '颐莲｜张凌赫', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774684257/%E9%A2%90%E8%8E%B2_X_%E5%BC%A0%E5%87%8C%E8%B5%AB_%E8%B5%AB%E4%BD%A0%E5%90%8C%E8%A1%8C_%E4%BF%AE%E6%84%88%E6%97%B6%E5%85%89-%E5%B9%BF%E5%91%8A%E7%89%87-%E7%BE%8E%E5%A6%86-%E6%8A%A4%E8%82%A4%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_hjsthl.mp4', posterTime: 75 },
+      { title: 'UCCA | Lenovo', cn: 'UCCA｜联想', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1775723890/0209_%E5%8F%8C%E5%B1%8F_2560_2176_%E5%AF%BC%E6%BC%94%E7%89%88_%E5%B0%8F%E6%A1%A3__1_eoifmt.mp4', posterTime: 17 },
+      { title: 'LEGO | AIGC Production', cn: '乐高｜AIGC 制作', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774865182/LEGO_v3ymib.mp4' },
+      { title: 'Cash App | RB2026', cn: 'Cash App | 红牛F1车队', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773653155/VCARB_Launch_2026_jdqyiw.mp4' },
+      { title: 'LINING | LIREN 6', cn: '李宁 | 利刃6', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773663754/liren6_FINAL_0910_MP4_wsm9bn.mp4' },
+      { title: 'LININIG | LIREN 5V2', cn: '李宁 | 利刃5V2', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773680900/%E5%8A%A8%E6%80%81%E8%AE%BE%E8%AE%A1_%E6%9D%8E%E5%AE%81Lining%E5%88%A9%E5%88%835V2%E5%85%A8%E6%96%B0%E4%B8%8A%E5%B8%82-%E5%85%A8%E8%83%BD%E4%B9%8B%E4%B8%8A%E5%86%8D%E8%BF%9B%E4%B8%80%E6%AD%A5-%E4%B8%89%E7%BB%B4CG-%E4%B8%89%E7%BB%B4%E5%8A%A8%E7%94%BB%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_pvrmhf.mp4' },
+      { title: 'AIR&A-lin | 《Skyline》', cn: '天际线', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774341582/%E5%A4%A9%E9%99%85%E7%BA%BF-%E6%9C%89%E5%AD%97%E5%B9%95-com_gtlbm5.mp4', posterTime: 8 },
+      { title: 'Apple | Wang Feifei 《Runaway》', cn: '苹果 | 王菲菲 Runaway', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773681921/RUNAWAY_MV_4K_MOV_1219_nw18gv.mp4' },
+      { title: 'Fu Sheng Yi Ling Long | Luo Yunxi', cn: '浮生忆玲珑 | 罗云熙', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1773650413/%E6%B5%AE%E7%94%9F%E5%BF%86%E7%8E%B2%E7%8F%91x%E7%BD%97%E4%BA%91%E7%86%99%E4%B8%A8_%E7%8E%B2%E7%8F%91%E5%B1%80_%E4%BB%A3%E8%A8%80%E4%BA%BATVC-%E5%B9%BF%E5%91%8A%E7%89%87-%E6%B8%B8%E6%88%8F-%E5%A8%B1%E4%B9%90%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_2_i24hmu.mp4' },
+      { title: 'Angela Chang | "Miguang World Tour"', cn: '张韶涵 | 「觅光世界巡演」', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774424156/redpandacompress_pt1_l4smw1.mp4' },
+      { title: 'Angela Chang | "Muggle"', cn: '张韶涵 | 「麻瓜」', video: 'https://res.cloudinary.com/dgbimi7vj/video/upload/v1774683099/%E5%BC%A0%E9%9F%B6%E6%B6%B5_%E9%BA%BB%E7%93%9C_%E9%9F%B3%E4%B9%90%E5%89%A7%E6%83%85%E7%9F%AD%E7%89%87-%E9%9F%B3%E4%B9%90-%E5%A3%B0%E9%9F%B3-MV%E8%A7%86%E9%A2%91-%E6%96%B0%E7%89%87%E5%9C%BA_1_dm3nvz.mp4' }
+    ];
+
+    const homeView = document.getElementById('homeView');
+    const detailView = document.getElementById('detailView');
+    const allProjectsView = document.getElementById('allProjectsView');
+    const detailShell = document.getElementById('detailShell');
+    const allProjectsShell = document.getElementById('allProjectsShell');
+    const heroTitle = document.getElementById('heroTitle');
+    const desktopNavMount = document.getElementById('desktopNavMount');
+    const mobileNavMount = document.getElementById('mobileNavMount');
+    const homeLeft = document.getElementById('homeLeft');
+    const homeRight = document.getElementById('homeRight');
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileMenuClose = document.getElementById('mobileMenuClose');
+
+    function navBlock(title, items) {
+      return `<div class="nav-group"><div class="group-title">${title}</div><ul class="nav-list">${items.map(item => `<li data-nav-item="${item.id}"><a class="nav-link js-project-link" data-project="${item.id}">${item.en}${item.cn ? `<br><span class="cn">${item.cn}</span>` : ''}</a></li>`).join('')}</ul></div>`;
+    }
+
+    function renderNav() {
+      return `
+        <div class="nav-group"><div class="group-title">BuffTool | AIGC 工具</div></div>
+        ${navBlock('New', NAV_NEW)}
+        ${navBlock('Past', NAV_PAST)}
+        <div class="nav-group"><a class="group-link js-allprojects">All Projects</a><a class="group-link" href="#">Team members<br><span class="cn">团队成员</span></a></div>
+        <div class="nav-group"><a class="group-link" href="#">Info<br><span class="cn">关于我们</span></a><a class="group-link" href="https://www.instagram.com/mori_merceies/" target="_blank" rel="noreferrer">Instagram</a><a class="group-link" href="https://www.xiaohongshu.com/user/profile/5a96254611be104dda4a1ee6" target="_blank" rel="noreferrer">Red Book<br><span class="cn">小红书</span></a><a class="group-link" href="#">TikTok<br><span class="cn">抖音</span></a><a class="group-link" href="https://www.xinpianchang.com/u10097145?channel=copyLink&from=webShare" target="_blank" rel="noreferrer">Xinpianchang<br><span class="cn">新片场</span></a></div>
+      `;
+    }
+
+    // Use the original file if a preview is missing or the cover changes.
+    const COVERS = {"project-23":{"width":3840,"height":2160,"src":"chaoneng/104_After_Sh69.webp","versions":[[640,"buff-gallery-v1/project-23-640.webp"],[960,"buff-gallery-v1/project-23-960.webp"],[1440,"buff-gallery-v1/project-23-1440.webp"]]},"project-22":{"width":4608,"height":3164,"src":"skypeople/CUT_055_before.webp","versions":[[640,"buff-gallery-v1/project-22-640.webp"],[960,"buff-gallery-v1/project-22-960.webp"],[1440,"buff-gallery-v1/project-22-1440.webp"]]},"project-21":{"width":3840,"height":2160,"src":"Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_22_11.Still005.webp","versions":[[640,"buff-gallery-v1/project-21-640.webp"],[960,"buff-gallery-v1/project-21-960.webp"],[1440,"buff-gallery-v1/project-21-1440.webp"]]},"project-20":{"width":3840,"height":2160,"src":"PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_45_05.Still007.webp","versions":[[640,"buff-gallery-v1/project-20-640.webp"],[960,"buff-gallery-v1/project-20-960.webp"],[1440,"buff-gallery-v1/project-20-1440.webp"]]},"project-19":{"width":1920,"height":1080,"src":"jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_52_00.Still007.webp","versions":[[640,"buff-gallery-v1/project-19-640.webp"],[960,"buff-gallery-v1/project-19-960.webp"],[1440,"buff-gallery-v1/project-19-1440.webp"]]},"project-17":{"width":1920,"height":1080,"src":"dk/cover.png","versions":[[640,"buff-gallery-v1/project-17-640.webp"],[960,"buff-gallery-v1/project-17-960.webp"],[1440,"buff-gallery-v1/project-17-1440.webp"]]},"project-16":{"width":1920,"height":1080,"src":"anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_28_02.Still002.webp","versions":[[640,"buff-gallery-v1/project-16-640.webp"],[960,"buff-gallery-v1/project-16-960.webp"],[1440,"buff-gallery-v1/project-16-1440.webp"]]},"project-15":{"width":1274,"height":720,"src":"lego/LEGO.mp4.00_00_37_27.Still003.webp","versions":[[640,"buff-gallery-v1/project-15-640.webp"],[960,"buff-gallery-v1/project-15-960.webp"],[1274,"buff-gallery-v1/project-15-1274.webp"]]},"project-0":{"width":1920,"height":3240,"src":"VCARB2026/CASH APP_RB_long.webp","versions":[[640,"buff-gallery-v1/project-0-640.webp"],[960,"buff-gallery-v1/project-0-960.webp"],[1440,"buff-gallery-v1/project-0-1440.webp"]]},"project-7":{"width":800,"height":1347,"src":"liren6_zong.jpg","versions":[[640,"buff-gallery-v1/project-7-640.webp"],[800,"buff-gallery-v1/project-7-800.webp"]]},"project-14":{"width":1500,"height":2687,"src":"ftn/微信图片_20260318010250_1548_3240.webp","versions":[[640,"buff-gallery-v1/project-14-640.webp"],[960,"buff-gallery-v1/project-14-960.webp"],[1440,"buff-gallery-v1/project-14-1440.webp"]]},"project-11":{"width":638,"height":360,"src":"lining_liren5_02-ezgif.com-gif-to-webp-converter.webp","versions":[[638,"buff-gallery-v1/project-11-638.webp"]],"anim":"buff-gallery-v1/project-11-motion.webp"},"project-3":{"width":1276,"height":720,"src":"A_lin_air_01-ezgif.com-gif-to-webp-converter.webp","versions":[[640,"buff-gallery-v1/project-3-640.webp"]],"anim":"buff-gallery-v1/project-3-motion.webp"},"project-4":{"width":1280,"height":720,"src":"RUNAWAY_MV_4K_MOV_1219-ezgif.com-gif-to-webp-converter.webp","versions":[[640,"buff-gallery-v1/project-4-640.webp"]],"anim":"buff-gallery-v1/project-4-motion.webp"},"project-6":{"width":800,"height":1018,"src":"FSYLL_long_01.png","versions":[[640,"buff-gallery-v1/project-6-640.webp"],[800,"buff-gallery-v1/project-6-800.webp"]]},"project-10":{"width":800,"height":832,"src":"ZSH_LONG_01.jpg","versions":[[640,"buff-gallery-v1/project-10-640.webp"],[800,"buff-gallery-v1/project-10-800.webp"]]},"project-12":{"width":800,"height":1664,"src":"ZSH_LONG_02.jpg","versions":[[640,"buff-gallery-v1/project-12-640.webp"],[800,"buff-gallery-v1/project-12-800.webp"]]},"project-8":{"width":800,"height":450,"src":"panasonic_01.png","versions":[[640,"buff-gallery-v1/project-8-640.webp"],[800,"buff-gallery-v1/project-8-800.webp"]]},"project-2":{"width":1920,"height":1080,"src":"flyco_01-ezgif.com-gif-to-webp-converter.webp","versions":[[640,"buff-gallery-v1/project-2-640.webp"]],"anim":"buff-gallery-v1/project-2-motion.webp"},"project-13":{"width":1335,"height":1080,"src":"FUYUMANPU.jpg","versions":[[640,"buff-gallery-v1/project-13-640.webp"],[960,"buff-gallery-v1/project-13-960.webp"],[1335,"buff-gallery-v1/project-13-1335.webp"]]},"project-5":{"width":800,"height":1349,"src":"mcd01_LONG_.jpg","versions":[[640,"buff-gallery-v1/project-5-640.webp"],[800,"buff-gallery-v1/project-5-800.webp"]]},"project-18":{"width":3840,"height":2160,"src":"zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_01_09.Still005.webp","versions":[[640,"buff-gallery-v1/project-18-640.webp"],[960,"buff-gallery-v1/project-18-960.webp"],[1440,"buff-gallery-v1/project-18-1440.webp"]]}};
+    const coverSizes = '(max-width: 900px) calc(82vw - 29.52px), (max-width: 1660px) max(296px, calc(41vw - 207px)), 540px';
+    const escapeAttr = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+    document.addEventListener('error', event => {
+      const img = event.target;
+      if (!(img instanceof HTMLImageElement) || !img.dataset.original) return;
+      const original = img.dataset.original;
+      delete img.dataset.original;
+      img.removeAttribute('srcset');
+      img.src = original;
+    }, true);
+
+    const nearImages = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        nearImages.unobserve(entry.target);
+        loadImage(entry.target);
+      }
+    }, { rootMargin: '360px 0px' }) : null;
+
+    function loadImage(img) {
+      if (!img.isConnected || !img.dataset.src) return;
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+      delete img.dataset.srcset;
+    }
+
+    function watchImages(container) {
+      container.querySelectorAll('img[data-src]').forEach(img => {
+        if (nearImages) nearImages.observe(img);
+        else loadImage(img);
+      });
+    }
+
+    function renderHomeCard(id) {
+      const item = GALLERY[id];
+      const original = item.homeSrc || item.src;
+      const cover = COVERS[id]?.src === original ? COVERS[id] : null;
+      const first = id === 'project-23';
+      const eager = first || id === 'project-22' || (id === 'project-7' && matchMedia('(min-width: 901px)').matches);
+      const prefix = eager ? '' : 'data-';
+      const srcset = cover?.versions.map(([w, url]) => url + ' ' + w + 'w').join(', ');
+      const sizes = cover ? `width="${cover.width}" height="${cover.height}" data-original="${escapeAttr(original)}" sizes="${coverSizes}" ${prefix}srcset="${srcset}"` : '';
+      const motion = cover?.anim ? `data-motion="${cover.anim}"` : '';
+      const name = escapeAttr(item.title);
+      return `<article class="work-card home-small" id="${id}" style="--home-image-scale:${HOME_IMAGE_SCALE}"><a href="?project=${id.slice('project-'.length)}" target="_blank" rel="noopener" aria-label="${name}（在新标签页打开）"><h2 class="work-title">${name}</h2><div class="work-media ${item.cls}"><img decoding="async" fetchpriority="${first ? 'high' : eager ? 'auto' : 'low'}" ${motion} ${sizes} ${prefix}src="${escapeAttr(cover?.versions[0][1] || original)}" alt="${name}"></div></a></article>`;
+    }
+
+    function watchMotion() {
+      const start = img => {
+        const file = img.dataset.motion;
+        if (!file || !img.isConnected) return;
+        delete img.dataset.src;
+        delete img.dataset.srcset;
+        delete img.dataset.motion;
+        img.removeAttribute('srcset');
+        img.src = file;
+      };
+      const motion = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          motion.unobserve(entry.target);
+          start(entry.target);
+        }
+      }, { rootMargin: '80px 0px' }) : null;
+      homeView.querySelectorAll('[data-motion]').forEach(img => motion ? motion.observe(img) : start(img));
+    }
+
+    function detailImage(src, alt = '', hero = false) {
+      const [width, height, small] = imageInfo[src] || [];
+      const dimensions = width ? `width="${width}" height="${height}"` : '';
+      const mobile = small && matchMedia('(max-width: 900px)').matches;
+      const target = mobile ? small : src;
+      return `<img ${dimensions} decoding="async" ${mobile ? 'data-original="' + escapeAttr(src) + '"' : ''} ${hero ? 'fetchpriority="high" src' : 'data-src'}="${escapeAttr(target)}" alt="${escapeAttr(alt)}">`;
+    }
+
+
+    function setActiveLink(projectId) {
+      document.querySelectorAll('[data-nav-item]').forEach(li => li.classList.toggle('active-item', li.dataset.navItem === projectId));
+      document.querySelectorAll('.nav-link.js-project-link').forEach(link => link.classList.toggle('active', link.dataset.project === projectId));
+    }
+
+    function mediaSections(stack, singleColumn = false) {
+      if (!stack || !stack.length) return '';
+      if (singleColumn) return stack.map(src => `<section class="detail-block detail-full">${detailImage(src)}</section>`).join('');
+      const parts = [];
+      for (let i = 0; i < stack.length; ) {
+        if (i + 1 < stack.length) {
+          parts.push(`<section class="detail-block detail-two-col">${detailImage(stack[i])}${detailImage(stack[i+1])}</section>`);
+          i += 2;
+        } else {
+          parts.push(`<section class="detail-block detail-full">${detailImage(stack[i])}</section>`);
+          i += 1;
+        }
+      }
+      return parts.join('');
+    }
+
+    function renderMediaRows(rows) {
+      return rows.map(row => `<section class="detail-block ${row.length === 2 ? 'detail-two-col' : 'detail-full'}">${row.map(src => `${detailImage(src)}`).join('')}</section>`).join('');
+    }
+
+    // Match the video filename suffix so reordering projects keeps each poster with its film.
+    const posters = {"9_r5zx9j.mp4":[0,640,360],"9_jmavev.mp4":[1,640,360],"G_ysxz0s.mp4":[2,640,360],"A_hi6b97.mp4":[3,640,360],"A_vbulsg.mp4":[4,640,360],"A_r3awgu.mp4":[5,640,439],"A_hjsthl.mp4":[6,640,360],"1_eoifmt.mp4":[7,640,544],"O_v3ymib.mp4":[8,640,362],"6_jdqyiw.mp4":[9,640,360],"4_wsm9bn.mp4":[10,640,360],"A_pvrmhf.mp4":[11,640,360],"m_gtlbm5.mp4":[12,640,360],"9_nw18gv.mp4":[13,640,360],"2_i24hmu.mp4":[14,640,360],"1_l4smw1.mp4":[15,640,111],"1_dm3nvz.mp4":[16,640,360],"5_jjbban.mp4":[17,640,360],"L_wtlz3n.mp4":[18,640,360],"L_u0muk0.mp4":[19,640,853],"L_towg1c.mp4":[20,640,853],"L_mfu24a.mp4":[21,640,853],"L_oflr3j.mp4":[22,640,853],"2_c3dm6e.mp4":[23,640,111],"l_onz2fs.mp4":[24,640,1138],"2_ng5llh.mov":[25,640,360],"1_rfhrfu.mp4":[26,640,360]};
+    function posterInfo(url) {
+      return posters[url.split('?')[0].slice(-12)];
+    }
+    function detailVideo(url) {
+      const [index, w, h] = posterInfo(url) || [];
+      const preview = w ? 'poster="buff-gallery-v1/film-' + index + '.webp" style="aspect-ratio: auto ' + w + ' / ' + h + '"' : '';
+      return `<video ${preview} src="${escapeAttr(url)}" controls playsinline preload="none"></video>`;
+    }
+    function filmCover(url) {
+      const data = posterInfo(url);
+      return data ? '<img decoding="async" width="640" height="360" data-src="buff-gallery-v1/film-' + data[0] + '.webp" alt="">' : '';
+    }
+    function renderDetailPage(project) {
+      if (project.videoFirst) {
+        return `<a class="detail-back js-back">← Back to gallery</a>
+          <h1 class="detail-heading">${project.title}</h1>
+          ${project.textFile ? `<section class="detail-block"><div class="detail-copy detail-copy-wide" data-text-file="${project.textFile}">Loading text...</div></section>` : ''}
+          <section class="detail-block">${detailVideo(project.video1)}</section>
+          ${project.mediaRows ? renderMediaRows(project.mediaRows) : mediaSections(project.stack, project.singleColumn)}`;
+      }
+      const copy = project.textFile ? `<div class="detail-copy" data-text-file="${project.textFile}">Loading text...</div>` : `<div class="detail-copy">${project.intro || ''}</div>`;
+      const stack = project.randomize ? [...project.stack].sort(() => Math.random() - 0.5) : (project.stack || []);
+      return `
+        <a class="detail-back js-back">← Back to gallery</a>
+        <section class="detail-intro detail-block">
+          <div><h1 class="detail-heading">${project.title}</h1><div class="detail-hero">${detailImage(project.hero, project.title, true)}</div></div>
+          ${copy}
+        </section>
+        ${project.video1 ? `<section class="detail-block detail-video-placeholder">${detailVideo(project.video1)}<div class="detail-video-label">Campaign video</div></section>` : ''}
+        ${project.video2 ? `<section class="detail-block detail-video-placeholder">${detailVideo(project.video2)}<div class="detail-video-label">Campaign video</div></section>` : ''}
+        ${(project.videoRows || []).map(row => `<section class="detail-block detail-two-col">${row.map(src => `${detailVideo(src)}`).join('')}</section>`).join('')}
+        ${mediaSections(stack, project.singleColumn)}
+      `;
+    }
+
+    function renderAllProjectsPage() {
+      return `
+        <a class="detail-back js-back-home">← Back to gallery</a>
+        <h1 class="allprojects-heading">All Projects</h1>
+        <section class="allprojects-grid">${ALL_PROJECTS.map(item => `
+          <article class="video-card">
+            <div class="video-thumb" data-video-card>
+              <button class="video-poster" data-video-src="${item.video}" data-poster-time="${item.posterTime ?? ''}" aria-label="Play ${escapeAttr(item.title)}">
+                ${filmCover(item.video)}
+              </button>
+            </div>
+            <div class="video-meta">${item.title}<span class="cn">${item.cn}</span></div>
+          </article>`).join('')}</section>
+      `;
+    }
+
+    function wireTextFile(container) {
+      const t = container.querySelector('[data-text-file]');
+      if (!t) return;
+      fetch(t.dataset.textFile).then(r => r.ok ? r.text() : Promise.reject()).then(text => { t.textContent = text; }).catch(() => { t.textContent = 'Text unavailable.'; });
+    }
+
+    function stopAndClearVideos(container) {
+      if (!container) return;
+      container.querySelectorAll('video').forEach(video => {
+        try { video.pause(); } catch (e) {}
+        try { video.removeAttribute('src'); video.load(); } catch (e) {}
+      });
+      container.querySelectorAll('img[data-src]').forEach(img => nearImages?.unobserve(img));
+      container.replaceChildren();
+    }
+
+    function bindAllProjectsVideos() {
+      watchImages(allProjectsShell);
+      allProjectsShell.querySelectorAll('[data-video-src]').forEach(button => {
+        button.addEventListener('click', () => {
+          const wrapper = button.closest('[data-video-card]');
+          if (!wrapper) return;
+          wrapper.innerHTML = `<video src="${button.dataset.videoSrc}" controls playsinline preload="none" autoplay></video>`;
+        }, { once: true });
+      });
+    }
+
+    function closeMobileMenu() {
+      if (!mobileMenu) return;
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+      if (mobileToggle) {
+        mobileToggle.setAttribute('aria-expanded', 'false');
+        mobileToggle.textContent = 'Menu';
+      }
+    }
+
+    function syncProjectUrl(id = '') {
+      document.title = id ? PROJECTS[id].title + ' | BuffStore Studio' : 'BuffStore Studio';
+      const url = new URL(location.href);
+      if (id) url.searchParams.set('project', id.slice('project-'.length));
+      else url.searchParams.delete('project');
+      if (url.href !== location.href && location.protocol !== 'file:') {
+        history.replaceState(history.state, '', url);
+      }
+    }
+
+    function showHome() {
+      syncProjectUrl();
+      mountGallery();
+      stopAndClearVideos(detailShell);
+      stopAndClearVideos(allProjectsShell);
+      detailView.classList.remove('active');
+      allProjectsView.classList.remove('active');
+      homeView.classList.add('active');
+      heroTitle.style.display = 'block';
+      setActiveLink('');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      closeMobileMenu();
+    }
+
+    function openProject(id) {
+      const project = PROJECTS[id];
+      if (!project) return;
+      syncProjectUrl(id);
+      stopAndClearVideos(detailShell);
+      stopAndClearVideos(allProjectsShell);
+      heroTitle.style.display = 'none';
+      homeView.classList.remove('active');
+      allProjectsView.classList.remove('active');
+      detailView.classList.add('active');
+      detailShell.innerHTML = renderDetailPage(project);
+      watchImages(detailShell);
+      wireTextFile(detailShell);
+      setActiveLink(id);
+      const back = detailShell.querySelector('.js-back');
+      if (back) back.addEventListener('click', showHome);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      closeMobileMenu();
+    }
+
+    function openAllProjects() {
+      syncProjectUrl();
+      stopAndClearVideos(detailShell);
+      stopAndClearVideos(allProjectsShell);
+      heroTitle.style.display = 'none';
+      homeView.classList.remove('active');
+      detailView.classList.remove('active');
+      allProjectsView.classList.add('active');
+      allProjectsShell.innerHTML = renderAllProjectsPage();
+      bindAllProjectsVideos();
+      setActiveLink('');
+      const back = allProjectsShell.querySelector('.js-back-home');
+      if (back) back.addEventListener('click', showHome);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      closeMobileMenu();
+    }
+
+    function mount() {
+      desktopNavMount.innerHTML = renderNav();
+      mobileNavMount.innerHTML = renderNav();
+
+      document.querySelectorAll('.js-project-link').forEach(link => link.addEventListener('click', (e) => {
+        e.preventDefault();
+        openProject(link.dataset.project);
+      }));
+      document.querySelectorAll('.js-home').forEach(link => link.addEventListener('click', (e) => {
+        e.preventDefault();
+        showHome();
+      }));
+      document.querySelectorAll('.js-allprojects').forEach(link => link.addEventListener('click', (e) => {
+        e.preventDefault();
+        openAllProjects();
+      }));
+
+      if (mobileToggle && mobileMenu) {
+        mobileToggle.addEventListener('click', () => {
+          const open = mobileMenu.classList.toggle('open');
+          mobileToggle.setAttribute('aria-expanded', String(open));
+          mobileToggle.textContent = open ? 'Close' : 'Menu';
+          document.body.style.overflow = open ? 'hidden' : '';
+        });
+      }
+      if (mobileMenuClose) mobileMenuClose.addEventListener('click', closeMobileMenu);
+
+      // A project tab should not download the homepage gallery.
+      if (initialProjectId && PROJECTS[initialProjectId]) openProject(initialProjectId);
+      else {
+        if (initialProjectId) syncProjectUrl();
+        mountGallery();
+      }
+      document.documentElement.classList.remove('opening-project');
+    }
+
+    function mountGallery() {
+      if (homeLeft.childElementCount) return;
+      const homeLeftOrder = ['project-23','project-22','project-19','project-20','project-21','project-18','project-17','project-16','project-15','project-0','project-14','project-3','project-6','project-12','project-2','project-5'];
+      const homeRightOrder = ['project-7','project-11','project-4','project-10','project-8','project-13'];
+      homeLeft.innerHTML = homeLeftOrder.map(renderHomeCard).join('');
+      homeRight.innerHTML = homeRightOrder.map(renderHomeCard).join('');
+      watchImages(homeView);
+      watchMotion();
+      if (!('IntersectionObserver' in window)) {
+        homeView.querySelectorAll('.work-card').forEach(card => card.classList.add('in-view'));
+        return;
+      }
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('in-view'); observer.unobserve(entry.target); } });
+      }, { threshold: .08, rootMargin: '0px 0px 100px 0px' });
+      document.querySelectorAll('.work-card').forEach(card => observer.observe(card));
+    }
+
+    // Original dimensions and mobile files, keyed by the original asset path.
+    const imageInfo = {
+      "chaoneng/017_Before_Sh15.webp": [3336,2322,"buff-gallery-v1/still-0.webp"],
+      "chaoneng/018_After_Sh15.webp": [3840,2160,"buff-gallery-v1/still-1.webp"],
+      "chaoneng/019_Before_Sh16.webp": [3336,2322,"buff-gallery-v1/still-2.webp"],
+      "chaoneng/020_After_Sh16.webp": [3840,2160,"buff-gallery-v1/still-3.webp"],
+      "chaoneng/021_Before_Sh17.webp": [3336,2322,"buff-gallery-v1/still-4.webp"],
+      "chaoneng/022_After_Sh17.webp": [3840,2160,"buff-gallery-v1/still-5.webp"],
+      "chaoneng/045_Before_Sh30.webp": [3336,2322,"buff-gallery-v1/still-6.webp"],
+      "chaoneng/046_After_Sh30.webp": [3840,2160,"buff-gallery-v1/still-7.webp"],
+      "chaoneng/047_Before_Sh32.webp": [3336,2322,"buff-gallery-v1/still-8.webp"],
+      "chaoneng/048_After_Sh32.webp": [3840,2160,"buff-gallery-v1/still-9.webp"],
+      "chaoneng/049_Before_Sh33_v2.webp": [3336,2322,"buff-gallery-v1/still-10.webp"],
+      "chaoneng/050_After_Sh33_v2.webp": [3840,2160,"buff-gallery-v1/still-11.webp"],
+      "chaoneng/051_Before_Sh34.webp": [3336,2322,"buff-gallery-v1/still-12.webp"],
+      "chaoneng/052_After_Sh34.webp": [3840,2160,"buff-gallery-v1/still-13.webp"],
+      "chaoneng/053_Before_Sh35.webp": [3336,2322,"buff-gallery-v1/still-14.webp"],
+      "chaoneng/054_After_Sh35.webp": [3840,2160,"buff-gallery-v1/still-15.webp"],
+      "chaoneng/055_Before_Sh36.webp": [2048,1152,"buff-gallery-v1/still-16.webp"],
+      "chaoneng/056_After_Sh36.webp": [3840,2160,"buff-gallery-v1/still-17.webp"],
+      "chaoneng/057_Before_Sh37.webp": [3336,2322,"buff-gallery-v1/still-18.webp"],
+      "chaoneng/058_After_Sh37.webp": [3840,2160,"buff-gallery-v1/still-19.webp"],
+      "chaoneng/059_Before_Sh38.webp": [3336,2322,"buff-gallery-v1/still-20.webp"],
+      "chaoneng/060_After_Sh38.webp": [3840,2160,"buff-gallery-v1/still-21.webp"],
+      "chaoneng/061_Before_Sh39.webp": [3336,2322,"buff-gallery-v1/still-22.webp"],
+      "chaoneng/062_After_Sh39.webp": [3840,2160,"buff-gallery-v1/still-23.webp"],
+      "chaoneng/063_Before_Sh42.webp": [3336,2322,"buff-gallery-v1/still-24.webp"],
+      "chaoneng/064_After_Sh42.webp": [3840,2160,"buff-gallery-v1/still-25.webp"],
+      "chaoneng/065_Before_Sh43.webp": [2048,1152,"buff-gallery-v1/still-26.webp"],
+      "chaoneng/066_After_Sh43.webp": [3840,2160,"buff-gallery-v1/still-27.webp"],
+      "chaoneng/067_Before_Sh44.webp": [3336,2322,"buff-gallery-v1/still-28.webp"],
+      "chaoneng/068_After_Sh44.webp": [3840,2160,"buff-gallery-v1/still-29.webp"],
+      "chaoneng/069_Before_Sh45.webp": [2048,1152,"buff-gallery-v1/still-30.webp"],
+      "chaoneng/070_After_Sh45.webp": [3840,2160,"buff-gallery-v1/still-31.webp"],
+      "chaoneng/071_Before_Sh46.webp": [3336,2322,"buff-gallery-v1/still-32.webp"],
+      "chaoneng/072_After_Sh46.webp": [3840,2160,"buff-gallery-v1/still-33.webp"],
+      "chaoneng/073_Before_Sh47.webp": [3336,2322,"buff-gallery-v1/still-34.webp"],
+      "chaoneng/074_After_Sh47.webp": [3840,2160,"buff-gallery-v1/still-35.webp"],
+      "chaoneng/075_Before_Sh49.webp": [3336,2322,"buff-gallery-v1/still-36.webp"],
+      "chaoneng/076_After_Sh49.webp": [3840,2160,"buff-gallery-v1/still-37.webp"],
+      "chaoneng/077_Before_Sh51.webp": [3336,2322,"buff-gallery-v1/still-38.webp"],
+      "chaoneng/078_After_Sh51.webp": [3840,2160,"buff-gallery-v1/still-39.webp"],
+      "chaoneng/079_Before_Sh52.webp": [3336,2322,"buff-gallery-v1/still-40.webp"],
+      "chaoneng/080_After_Sh52.webp": [3840,2160,"buff-gallery-v1/still-41.webp"],
+      "chaoneng/081_Before_Sh53.webp": [3336,2322,"buff-gallery-v1/still-42.webp"],
+      "chaoneng/082_After_Sh53.webp": [3840,2160,"buff-gallery-v1/still-43.webp"],
+      "chaoneng/083_Before_Sh54.webp": [3336,2322,"buff-gallery-v1/still-44.webp"],
+      "chaoneng/084_After_Sh54.webp": [3840,2160,"buff-gallery-v1/still-45.webp"],
+      "chaoneng/085_Before_Sh55.webp": [3336,2322,"buff-gallery-v1/still-46.webp"],
+      "chaoneng/086_After_Sh55.webp": [3840,2160,"buff-gallery-v1/still-47.webp"],
+      "chaoneng/087_Before_Sh56.webp": [2048,1152,"buff-gallery-v1/still-48.webp"],
+      "chaoneng/088_After_Sh56.webp": [3840,2160,"buff-gallery-v1/still-49.webp"],
+      "chaoneng/089_Before_Sh57.webp": [3336,2322,"buff-gallery-v1/still-50.webp"],
+      "chaoneng/090_After_Sh57.webp": [3840,2160,"buff-gallery-v1/still-51.webp"],
+      "chaoneng/091_Before_Sh58.webp": [3336,2322,"buff-gallery-v1/still-52.webp"],
+      "chaoneng/092_After_Sh58.webp": [3840,2160,"buff-gallery-v1/still-53.webp"],
+      "chaoneng/093_Before_Sh59.webp": [3336,2322,"buff-gallery-v1/still-54.webp"],
+      "chaoneng/094_After_Sh59.webp": [3840,2160,"buff-gallery-v1/still-55.webp"],
+      "chaoneng/095_Before_Sh62_v2.webp": [3336,2322,"buff-gallery-v1/still-56.webp"],
+      "chaoneng/096_After_Sh62_v2.webp": [3840,2160,"buff-gallery-v1/still-57.webp"],
+      "chaoneng/103_Before_Sh69.webp": [3336,2322,"buff-gallery-v1/still-58.webp"],
+      "chaoneng/105_Before_Sh70-L1.webp": [3336,2322,"buff-gallery-v1/still-59.webp"],
+      "chaoneng/106_After_Sh70-L1.webp": [3840,2160,"buff-gallery-v1/still-60.webp"],
+      "chaoneng/107_Before_Sh71.webp": [3336,2322,"buff-gallery-v1/still-61.webp"],
+      "chaoneng/108_After_Sh71.webp": [3840,2160,"buff-gallery-v1/still-62.webp"],
+      "skypeople/CUT_003_after.webp": [3840,2160,"buff-gallery-v1/still-63.webp"],
+      "skypeople/CUT_005_compare.jpg": [1920,1080,"buff-gallery-v1/still-64.webp"],
+      "skypeople/CUT_008_compare.jpg": [1920,1080,"buff-gallery-v1/still-65.webp"],
+      "skypeople/CUT_009_compare.jpg": [1920,1080,"buff-gallery-v1/still-66.webp"],
+      "skypeople/CUT_013_compare.jpg": [1920,1080,"buff-gallery-v1/still-67.webp"],
+      "skypeople/CUT_015_compare.jpg": [1920,1080,"buff-gallery-v1/still-68.webp"],
+      "skypeople/CUT_016_compare.jpg": [1920,1080,"buff-gallery-v1/still-69.webp"],
+      "skypeople/CUT_019_compare.jpg": [1920,1080,"buff-gallery-v1/still-70.webp"],
+      "skypeople/CUT_020_compare.jpg": [1920,1080,"buff-gallery-v1/still-71.webp"],
+      "skypeople/CUT_023_compare.jpg": [1920,1080,"buff-gallery-v1/still-72.webp"],
+      "skypeople/CUT_024_compare.jpg": [1920,1080,"buff-gallery-v1/still-73.webp"],
+      "skypeople/CUT_025_compare.jpg": [1920,1080,"buff-gallery-v1/still-74.webp"],
+      "skypeople/CUT_026_compare.jpg": [1920,1080,"buff-gallery-v1/still-75.webp"],
+      "skypeople/CUT_027_compare.jpg": [1920,1080,"buff-gallery-v1/still-76.webp"],
+      "skypeople/CUT_028_compare.jpg": [1920,1080,"buff-gallery-v1/still-77.webp"],
+      "skypeople/CUT_029_compare.jpg": [1920,1080,"buff-gallery-v1/still-78.webp"],
+      "skypeople/CUT_032_compare.jpg": [1920,1080,"buff-gallery-v1/still-79.webp"],
+      "skypeople/CUT_033_compare.jpg": [1920,1080,"buff-gallery-v1/still-80.webp"],
+      "skypeople/CUT_035_compare.jpg": [1920,1080,"buff-gallery-v1/still-81.webp"],
+      "skypeople/CUT_036_compare.jpg": [1920,1080,"buff-gallery-v1/still-82.webp"],
+      "skypeople/CUT_037_compare.jpg": [1920,1080,"buff-gallery-v1/still-83.webp"],
+      "skypeople/CUT_039_compare.jpg": [1920,1080,"buff-gallery-v1/still-84.webp"],
+      "skypeople/CUT_041_compare.jpg": [1920,1080,"buff-gallery-v1/still-85.webp"],
+      "skypeople/CUT_044_compare.jpg": [1920,1080,"buff-gallery-v1/still-86.webp"],
+      "skypeople/CUT_046_compare.jpg": [1920,1080,"buff-gallery-v1/still-87.webp"],
+      "skypeople/CUT_047_compare.jpg": [1920,1080,"buff-gallery-v1/still-88.webp"],
+      "skypeople/CUT_048_compare.jpg": [1920,1080,"buff-gallery-v1/still-89.webp"],
+      "skypeople/CUT_049_compare.jpg": [1920,1080,"buff-gallery-v1/still-90.webp"],
+      "skypeople/CUT_050_compare.jpg": [1920,1080,"buff-gallery-v1/still-91.webp"],
+      "skypeople/CUT_051_compare.jpg": [1920,1080,"buff-gallery-v1/still-92.webp"],
+      "skypeople/CUT_052_compare.jpg": [1920,1080,"buff-gallery-v1/still-93.webp"],
+      "skypeople/CUT_052B_transition_compare.jpg": [1920,1080,"buff-gallery-v1/still-94.webp"],
+      "skypeople/CUT_053_compare.jpg": [1920,1080,"buff-gallery-v1/still-95.webp"],
+      "skypeople/CUT_054_compare.jpg": [1920,1080,"buff-gallery-v1/still-96.webp"],
+      "skypeople/CUT_055_compare.jpg": [1920,1080,"buff-gallery-v1/still-97.webp"],
+      "skypeople/PRODUCT_ID_1_CUT_001_compare.jpg": [1920,1080,"buff-gallery-v1/still-98.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_00_04.Still001.webp": [3840,2160,"buff-gallery-v1/still-99.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_08_00.Still002.webp": [3840,2160,"buff-gallery-v1/still-100.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_15_02.Still003.webp": [3840,2160,"buff-gallery-v1/still-101.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_19_05.Still004.webp": [3840,2160,"buff-gallery-v1/still-102.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_24_02.Still006.webp": [3840,2160,"buff-gallery-v1/still-103.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_26_03.Still007.webp": [3840,2160,"buff-gallery-v1/still-104.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_29_01.Still008.webp": [3840,2160,"buff-gallery-v1/still-105.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_30_18.Still009.webp": [3840,2160,"buff-gallery-v1/still-106.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_03_00.Still001.webp": [3840,2160,"buff-gallery-v1/still-107.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_16_11.Still002.webp": [3840,2160,"buff-gallery-v1/still-108.webp"],
+      "PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_20_03.Still006.webp": [1920,1080,"buff-gallery-v1/still-109.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.mp4.00_00_19_22.Still001.webp": [3840,2160,"buff-gallery-v1/still-110.webp"],
+      "PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_44_00.Still001.webp": [1920,1080,"buff-gallery-v1/still-111.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_42_18.Still006.webp": [3840,2160,"buff-gallery-v1/still-112.webp"],
+      "PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_46_09.Still003.webp": [1920,1080,"buff-gallery-v1/still-113.webp"],
+      "PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_52_04.Still004.webp": [1920,1080,"buff-gallery-v1/still-114.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_50_17.Still008.webp": [3840,2160,"buff-gallery-v1/still-115.webp"],
+      "PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_01_08_12.Still005.webp": [1920,1080,"buff-gallery-v1/still-116.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_06_05.Still010.webp": [3840,2160,"buff-gallery-v1/still-117.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_53_12.Still009.webp": [3840,2160,"buff-gallery-v1/still-118.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_18_00.Still003.webp": [3840,2160,"buff-gallery-v1/still-119.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_24_09.Still004.webp": [3840,2160,"buff-gallery-v1/still-120.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_38_12.Still005.webp": [3840,2160,"buff-gallery-v1/still-121.webp"],
+      "PUBG_CXK/PUBG-KUN online_0605_v05_1.m4V.00_00_45_02.Still002.webp": [1920,1080,"buff-gallery-v1/still-122.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_22_07.Still011.webp": [3840,2160,"buff-gallery-v1/still-123.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_24_05.Still012.webp": [3840,2160,"buff-gallery-v1/still-124.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_30_10.Still013.webp": [3840,2160,"buff-gallery-v1/still-125.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_01_37_12.Still014.webp": [3840,2160,"buff-gallery-v1/still-126.webp"],
+      "jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_54_24.Still009.webp": [1920,1080,"buff-gallery-v1/still-127.webp"],
+      "jaeger/309JLC_F01519.mov.00_00_16_16.Still001.webp": [4096,2304,"buff-gallery-v1/still-128.webp"],
+      "jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_17_03.Still004.webp": [1920,1080,"buff-gallery-v1/still-129.webp"],
+      "jaeger/309JLC_F02108.mov.00_00_21_17.Still001.webp": [4096,2304,"buff-gallery-v1/still-130.webp"],
+      "jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_21_09.Still005.webp": [1920,1080,"buff-gallery-v1/still-131.webp"],
+      "jaeger/309JLC_F00320.mov.00_00_04_22.Still001.webp": [4096,2304,"buff-gallery-v1/still-132.webp"],
+      "jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_05_07.Still002.webp": [1920,1080,"buff-gallery-v1/still-133.webp"],
+      "jaeger/309JLC_F00710.mov.00_00_07_22.Still003.webp": [4608,3164,"buff-gallery-v1/still-134.webp"],
+      "jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_08_06.Still008.webp": [1920,1080,"buff-gallery-v1/still-135.webp"],
+      "jaeger/309JLC_F03112.mov.00_00_32_06.Still001.webp": [4608,3164,"buff-gallery-v1/still-136.webp"],
+      "jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_32_24.Still006.webp": [1920,1080,"buff-gallery-v1/still-137.webp"],
+      "jaeger/309JLC_D00913.mov.00_00_10_09.Still001.webp": [3840,2160,"buff-gallery-v1/still-138.webp"],
+      "jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_11_03.Still003.webp": [1920,1080,"buff-gallery-v1/still-139.webp"],
+      "VCARB2026/CASH APP_RB_02.webp": [1920,1080,"buff-gallery-v1/still-140.webp"],
+      "VCARB2026/02_MAIN_COMP_16_9+(0-00-17-01).webp": [1920,1080,"buff-gallery-v1/still-141.webp"],
+      "VCARB2026/02_MAIN_COMP_16_9+(0-00-20-00).webp": [1920,1080,"buff-gallery-v1/still-142.webp"],
+      "VCARB2026/02_MAIN_COMP_16_9+(0-00-25-06).webp": [1920,1080,"buff-gallery-v1/still-143.webp"],
+      "VCARB2026/Car_12.webp": [1920,1080,"buff-gallery-v1/still-144.webp"],
+      "VCARB2026/CASH APP_RB_01.webp": [1920,1080,"buff-gallery-v1/still-145.webp"],
+      "VCARB2026/CASH APP_RB_03.webp": [1920,1080,"buff-gallery-v1/still-146.webp"],
+      "VCARB2026/CASH APP_RB_04.webp": [1920,1080,"buff-gallery-v1/still-147.webp"],
+      "VCARB2026/CASH APP_RB_05.webp": [1920,1080,"buff-gallery-v1/still-148.webp"],
+      "VCARB2026/CASH APP_RB_06.webp": [1920,1080,"buff-gallery-v1/still-149.webp"],
+      "VCARB2026/CASH APP_RB_07.webp": [1920,1080,"buff-gallery-v1/still-150.webp"],
+      "VCARB2026/CASH APP_RB_08.webp": [1920,1080,"buff-gallery-v1/still-151.webp"],
+      "skyline/A_lin_air_01-ezgif.com-gif-to-webp-converter.webp": [1276,720],
+      "skyline/skyline_03-ezgif.com-gif-to-webp-converter.webp": [1280,720],
+      "skyline/skyline_01-ezgif.com-gif-to-webp-converter.webp": [1920,1080],
+      "skyline/skyline_02-ezgif.com-gif-to-webp-converter.webp": [1920,1080],
+      "apple/RUNAWAY_MV_4K_MOV_1219.mov.00_00_00_07.Still002.webp": [3840,2160,"buff-gallery-v1/still-156.webp"],
+      "apple/RUNAWAY_MV_4K_MOV_1219-ezgif.com-gif-to-webp-converter.webp": [1280,720],
+      "apple/wff_apple2-ezgif.com-gif-to-webp-converter.webp": [1276,720],
+      "apple/RUNAWAY_MV_4K_MOV_1219.mov.00_02_45_29.Still003.webp": [3840,2160,"buff-gallery-v1/still-159.webp"],
+      "apple/RUNAWAY_MV_4K_MOV_1219.mov.00_02_49_20.Still005.webp": [3840,2160,"buff-gallery-v1/still-160.webp"],
+      "apple/RUNAWAY_MV_4K_MOV_1219.00_00_03_17.Still001.webp": [3840,2160,"buff-gallery-v1/still-161.webp"],
+      "apple/RUNAWAY_MV_4K_MOV_1219_1-ezgif.com-gif-to-webp-converter.webp": [1920,1080],
+      "apple/RUNAWAY_MV_4K_MOV_1219.mov.00_02_53_19.Still006.webp": [3840,2160,"buff-gallery-v1/still-163.webp"],
+      "FSYLL/FSYLL_01v2-ezgif.com-gif-to-webp-converter.webp": [1280,720],
+      "FSYLL/FSYLL_02-ezgif.com-gif-to-webp-converter.webp": [1280,720],
+      "FSYLL/fusheng_01-ezgif.com-resize.webp": [1280,720],
+      "FSYLL/FSYLL_03.webp": [800,450],
+      "FSYLL/FSYLL_04.webp": [800,450],
+      "FSYLL/FSYLL_06.webp": [800,450],
+      "FSYLL/FSYLL_07.webp": [1280,720],
+      "liren6/1.webp": [3840,2160,"buff-gallery-v1/still-171.webp"],
+      "liren6/2.webp": [3840,2160,"buff-gallery-v1/still-172.webp"],
+      "liren6/3.webp": [1215,682,"buff-gallery-v1/still-173.webp"],
+      "liren6/4.webp": [1280,719,"buff-gallery-v1/still-174.webp"],
+      "liren6/liren6_03.webp": [1285,720,"buff-gallery-v1/still-175.webp"],
+      "zzh/miguang_01-ezgif.com-optiwebp.webp": [4152,720],
+      "zzh/miguang_02-ezgif.com-optiwebp.webp": [4152,720],
+      "zzh/miguang_03-ezgif.com-optiwebp.webp": [4152,720],
+      "zzh/miguang_04-ezgif.com-optiwebp.webp": [4152,720],
+      "zzh/miguang_05-ezgif.com-optiwebp.webp": [4152,720],
+      "zzh/miguang_06-ezgif.com-optiwebp.webp": [4152,720],
+      "zzh/miguang_07-ezgif.com-optiwebp.webp": [4152,720],
+      "zzh/miguang_08-ezgif.com-optiwebp.webp": [4152,720],
+      "liren5v2/1.png": [1920,1080,"buff-gallery-v1/still-184.webp"],
+      "liren5v2/9.png": [1920,1080,"buff-gallery-v1/still-185.webp"],
+      "liren5v2/lining_liren5_04-ezgif.com-gif-to-webp-converter.webp": [638,360],
+      "liren5v2/5.png": [1920,1080,"buff-gallery-v1/still-187.webp"],
+      "liren5v2/4.png": [1920,1080,"buff-gallery-v1/still-188.webp"],
+      "liren5v2/3.png": [1920,1080,"buff-gallery-v1/still-189.webp"],
+      "liren5v2/lining_liren5_02-ezgif.com-gif-to-webp-converter.webp": [638,360],
+      "liren5v2/lining_liren5_01-ezgif.com-gif-to-webp-converter.webp": [638,360],
+      "liren5v2/8.png": [1920,1080,"buff-gallery-v1/still-192.webp"],
+      "zzh2/ZSH_07.webp": [1326,555],
+      "zzh2/ZSH_09.webp": [1196,497],
+      "zzh2/ZSH_08.webp": [1239,514],
+      "zzh2/ZSH_010.webp": [1270,529],
+      "zzh2/ZSH_011.webp": [1256,521],
+      "zzh2/ZSH_LONG_02.webp": [800,1664],
+      "ftn/微信图片_20260318010329_1554_3240.webp": [1536,2752,"buff-gallery-v1/still-199.webp"],
+      "ftn/微信图片_20260318010303_1552_3240.webp": [1536,2752,"buff-gallery-v1/still-200.webp"],
+      "ftn/微信图片_20260318010345_1559_3240.webp": [1536,2752,"buff-gallery-v1/still-201.webp"],
+      "ftn/微信图片_20260318010343_1557_3240.webp": [1536,2752,"buff-gallery-v1/still-202.webp"],
+      "lego/LEGO.mp4.00_00_40_25.Still004.webp": [1274,720,"buff-gallery-v1/still-203.webp"],
+      "lego/LEGO.mp4.00_00_00_02.Still001.webp": [1274,720,"buff-gallery-v1/still-204.webp"],
+      "lego/LEGO.mp4.00_00_24_23.Still002.webp": [1274,720,"buff-gallery-v1/still-205.webp"],
+      "lego/LEGO.mp4.00_00_50_02.Still005.webp": [1274,720,"buff-gallery-v1/still-206.webp"],
+      "anmuxi/X---_1-ezgif.com-gif-to-webp-converter.webp": [1574,1080],
+      "anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_15_03.Still001.webp": [1920,1080,"buff-gallery-v1/still-208.webp"],
+      "anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_48_03.Still003.webp": [1920,1080,"buff-gallery-v1/still-209.webp"],
+      "anmuxi/上海葵友 安慕希整颗蓝莓酸奶 X 宋雨琦-广告片-餐饮食品视频-新片场.mp4.00_00_25_16.Still003.webp": [1574,1080,"buff-gallery-v1/still-210.webp"],
+      "anmuxi/上海葵友 安慕希整颗蓝莓酸奶 X 宋雨琦-广告片-餐饮食品视频-新片场.mp4.00_00_13_07.Still007.webp": [1574,1080,"buff-gallery-v1/still-211.webp"],
+      "anmuxi/上海葵友 安慕希整颗蓝莓酸奶 X 宋雨琦-广告片-餐饮食品视频-新片场.mp4.00_00_26_09.Still004.webp": [1574,1080,"buff-gallery-v1/still-212.webp"],
+      "anmuxi/x---_1-ezgif.com-gif-to-webp-converter.webp": [1280,720],
+      "anmuxi/x----ezgif.com-gif-to-webp-converter.webp": [1280,720],
+      "anmuxi/x---_2-ezgif.com-gif-to-webp-converter.webp": [1280,720],
+      "dk/1-ezgif.com-gif-to-webp-converter.webp": [1138,640],
+      "dk/2-ezgif.com-gif-to-webp-converter.webp": [1138,640],
+      "dk/3-ezgif.com-gif-to-webp-converter.webp": [1138,640],
+      "dk/4-ezgif.com-gif-to-webp-converter.webp": [1138,640],
+      "dk/5-ezgif.com-gif-to-webp-converter.webp": [1138,640],
+      "dk/6-ezgif.com-gif-to-webp-converter.webp": [1138,640],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_00_13_14.Still001.webp": [3840,2160,"buff-gallery-v1/still-222.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_00_37_07.Still003.webp": [3840,2160,"buff-gallery-v1/still-223.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_00_52_09.Still004.webp": [3840,2160,"buff-gallery-v1/still-224.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_03_10.Still006.webp": [3840,2160,"buff-gallery-v1/still-225.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_17_03.Still007.webp": [3840,2160,"buff-gallery-v1/still-226.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_18_03.Still008.webp": [3840,2160,"buff-gallery-v1/still-227.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_29_04.Still009.webp": [3840,2160,"buff-gallery-v1/still-228.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_37_18.Still010.webp": [3840,2160,"buff-gallery-v1/still-229.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_40_00.Still011.webp": [3840,2160,"buff-gallery-v1/still-230.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_50_08.Still013.webp": [3840,2160,"buff-gallery-v1/still-231.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_02_02_18.Still014.webp": [3840,2160,"buff-gallery-v1/still-232.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_02_09_17.Still015.webp": [3840,2160,"buff-gallery-v1/still-233.webp"],
+      "chaoneng/104_After_Sh69.webp": [3840,2160,"buff-gallery-v1/project-23-1440.webp"],
+      "skypeople/CUT_055_before.webp": [4608,3164,"buff-gallery-v1/project-22-1440.webp"],
+      "Liningliren7/利刃7_FINAL_4k_v2.mov.00_00_22_11.Still005.webp": [3840,2160,"buff-gallery-v1/project-21-1440.webp"],
+      "PUBG_CXK/PUBGxKUN_online_Final_简体_v04.00_00_45_05.Still007.webp": [3840,2160,"buff-gallery-v1/project-20-1440.webp"],
+      "jaeger/2026_Q3_DIGITAL_Q4178180_MainMovie_16_9_STANDARD_ENG.mp4.00_00_52_00.Still007.webp": [1920,1080,"buff-gallery-v1/project-19-1440.webp"],
+      "dk/cover.png": [1920,1080,"buff-gallery-v1/project-17-1440.webp"],
+      "anmuxi/安慕希 x 白鹿 仙侠大片精彩来袭-广告片-餐饮食品视频-新片场.mp4.00_00_28_02.Still002.webp": [1920,1080,"buff-gallery-v1/project-16-1440.webp"],
+      "lego/LEGO.mp4.00_00_37_27.Still003.webp": [1274,720,"buff-gallery-v1/project-15-1274.webp"],
+      "VCARB2026/CASH APP_RB_long.webp": [1920,3240,"buff-gallery-v1/project-0-1440.webp"],
+      "liren6_zong.jpg": [800,1347,"buff-gallery-v1/project-7-800.webp"],
+      "ftn/微信图片_20260318010250_1548_3240.webp": [1500,2687,"buff-gallery-v1/project-14-1440.webp"],
+      "lining_liren5_02-ezgif.com-gif-to-webp-converter.webp": [638,360,"buff-gallery-v1/project-11-motion.webp"],
+      "A_lin_air_01-ezgif.com-gif-to-webp-converter.webp": [1276,720,"buff-gallery-v1/project-3-motion.webp"],
+      "RUNAWAY_MV_4K_MOV_1219-ezgif.com-gif-to-webp-converter.webp": [1280,720,"buff-gallery-v1/project-4-motion.webp"],
+      "FSYLL_long_01.png": [800,1018,"buff-gallery-v1/project-6-800.webp"],
+      "ZSH_LONG_01.jpg": [800,832,"buff-gallery-v1/project-10-800.webp"],
+      "ZSH_LONG_02.jpg": [800,1664,"buff-gallery-v1/project-12-800.webp"],
+      "panasonic_01.png": [800,450,"buff-gallery-v1/project-8-800.webp"],
+      "flyco_01-ezgif.com-gif-to-webp-converter.webp": [1920,1080,"buff-gallery-v1/project-2-motion.webp"],
+      "FUYUMANPU.jpg": [1335,1080,"buff-gallery-v1/project-13-1335.webp"],
+      "mcd01_LONG_.jpg": [800,1349,"buff-gallery-v1/project-5-800.webp"],
+      "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_01_09.Still005.webp": [3840,2160,"buff-gallery-v1/project-18-1440.webp"]
+    };
+    function mountPhone() {
+      const items = [{"n":23,"brand":"CHAONENG","headline":"XIAO ZHAN","grid":"buff-gallery-v1/project-23-960.webp"},{"n":22,"brand":"SKYPEOPLE","headline":"JIANG QIMING","grid":"buff-gallery-v1/project-22-960.webp"},{"n":19,"brand":"JAEGER-LECOULTRE","headline":"2026 CAMPAIGN","grid":"buff-gallery-v1/project-19-960.webp"},{"n":20,"brand":"PUBG","headline":"KUN","grid":"buff-gallery-v1/project-20-960.webp"},{"n":21,"brand":"LI-NING","headline":"LIREN 7","grid":"buff-gallery-v1/project-21-960.webp"},{"n":18,"brand":"ZAOAN","headline":"ZIGZAG","grid":"buff-gallery-v1/project-18-960.webp"},{"n":17,"brand":"DECORTÉ","headline":"AIGC 2026","grid":"buff-gallery-v1/project-17-960.webp"},{"n":16,"brand":"ANMUXI","headline":"2026","grid":"buff-gallery-v1/project-16-960.webp"},{"n":15,"brand":"LEGO","headline":"AIGC PRODUCTION","grid":"buff-gallery-v1/project-15-960.webp"},{"n":0,"brand":"CASH APP","headline":"RB 2026","grid":"buff-gallery-v1/still-140.webp"},{"n":14,"brand":"OLD PULTENEY","headline":"AIGC","grid":"buff-gallery-v1/project-14-960.webp"},{"n":3,"brand":"AIR & A-LIN","headline":"SKYLINE","grid":"buff-gallery-v1/project-3-640.webp"},{"n":6,"brand":"FU SHENG YI LING LONG","headline":"LUO YUNXI","grid":"buff-gallery-v1/project-6-800.webp"},{"n":12,"brand":"ANGELA CHANG","headline":"MUGGLE","grid":"buff-gallery-v1/project-12-800.webp"},{"n":2,"brand":"FLYCO","headline":"WANG YIBO","grid":"buff-gallery-v1/project-2-640.webp"},{"n":5,"brand":"MCDONALD’S","headline":"THE POWERPUFF GIRLS","grid":"buff-gallery-v1/project-5-800.webp"},{"n":7,"brand":"LI-NING","headline":"LIREN 6","grid":"buff-gallery-v1/project-7-800.webp"},{"n":11,"brand":"LI-NING","headline":"LIREN 5V2","grid":"buff-gallery-v1/project-11-638.webp"},{"n":4,"brand":"APPLE","headline":"WANG FEIFEI · RUNAWAY","grid":"buff-gallery-v1/project-4-640.webp"},{"n":10,"brand":"ANGELA CHANG","headline":"MIGUANG WORLD TOUR","grid":"buff-gallery-v1/project-10-800.webp"},{"n":8,"brand":"PANASONIC","headline":"HEATER 2025","grid":"buff-gallery-v1/project-8-800.webp"},{"n":13,"brand":"AROMEMANPO","headline":"馥郁满铺","grid":"buff-gallery-v1/project-13-960.webp"}];
+      const root = document.getElementById('studio');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const wrap = i => (i + items.length) % items.length;
+      const link = item => '?project=' + item.n;
+      const wide = matchMedia('(orientation:landscape)');
+      const portrait = item => wide.matches ? item.grid : 'buff-mobile-v1/portrait-' + item.n + '.webp';
+      const target = 'target="_blank" rel="noopener"';
+      const title = item => escapeAttr(PROJECTS['project-' + item.n].title);
+      const frame = item => `<span class="frame-title mono"><span>${item.brand}</span><span>${item.headline}</span></span>`;
+      const pages = {home:'BuffStore Studio',work:'Work',list:'Index',info:'Info',films:'All Projects'};
+      const validPage = name => Object.prototype.hasOwnProperty.call(pages,name);
+      const path = view => location.pathname + (view === 'home' ? '' : '?view=' + view);
+      const jump = (view,name,active) => `<a href="${path(view)}" data-screen="${view}" ${active ? 'aria-current="page"' : ''}>${name}</a>`;
+      let slide = 0;
+      let cleanup = () => {};
+      let activeScreen;
+      const route = () => {
+        const query = new URLSearchParams(location.search);
+        const item = items.find(entry => String(entry.n) === query.get('project'));
+        const view = query.get('view');
+        return { item, view:item ? 'detail' : validPage(view) ? view : 'home' };
+      };
+      function nav(view) {
+        const inWork = ['work','list','films'].includes(view);
+        const modes = inWork ? `<div class="dock-line options">${jump('work','Grid',view==='work')}<i>/</i>${jump('list','List',view==='list')}<i>/</i>${jump('films','Films',view==='films')}</div>` : '';
+        return `<nav class="dock mono" aria-label="网站导航">${modes}<div class="dock-line">${jump('home','BuffStore',view==='home')}${jump('work','Work',inWork || view==='detail')}${jump('info','Info',view==='info')}</div></nav>`;
+      }
+      function home() {
+        const strip = [items.at(-1),...items,items[0]].map((item,i) =>
+          `<a class="cell" href="${link(item)}" ${target} draggable="false" aria-label="${title(item)}" ${i===slide+1?'aria-current="true"':''}>
+            <span class="cell-label mono">${item.brand} <span>${item.headline}</span></span>
+            <img draggable="false" alt="" width="864" height="128" data-src="buff-mobile-v1/strip-${item.n}.webp">
+          </a>`).join('');
+        const item=items[slide];
+        return `<section class="stage">
+          <a class="stage-cover" draggable="false" href="${link(item)}" ${target} aria-label="${title(item)}（在新标签页打开）">
+            <img src="${portrait(item)}" alt="${title(item)}" fetchpriority="high" draggable="false">
+          </a>
+          <div class="rail" aria-label="左右滑动切换作品">${strip}</div>
+        </section>`;
+      }
+      function bindHome() {
+        const stage = root.querySelector('.stage');
+        const rail = root.querySelector('.rail');
+        const cells = [...rail.children];
+        const cover = root.querySelector('.stage-cover');
+        let slot=slide+1, step, inset, endTimer, wheelAt=-Infinity, pointer, blockClick=false;
+        function loadNeighbors() {
+          for (const i of [slot-1, slot, slot+1]) {
+            if (cells[i]) loadImage(cells[i].querySelector('img'));
+          }
+        }
+        function position(i, smooth=false) {
+          rail.scrollTo({left:Math.max(0,i*step-inset),behavior:smooth && !reduce.matches?'smooth':'instant'});
+        }
+        function measure() {
+          step=cells[0].getBoundingClientRect().width;
+          inset=parseFloat(getComputedStyle(rail).scrollPaddingLeft);
+          position(slot);
+        }
+        function setSlide(i) {
+          if (i===slot || !cells[i]) return;
+          cells[slot].removeAttribute('aria-current');
+          slot=i;
+          loadNeighbors();
+          cells[i].setAttribute('aria-current','true');
+          const next=wrap(i-1);
+          if (slide===next) return;
+          slide=next;
+          const item=items[next];
+          cover.href=link(item);
+          cover.setAttribute('aria-label',PROJECTS['project-'+item.n].title+'（在新标签页打开）');
+          const img=new Image();
+          img.className='waiting';
+          img.alt=PROJECTS['project-'+item.n].title;
+          img.draggable=false;
+          img.onload=()=>{
+            if (img !== cover.lastElementChild) return;
+            requestAnimationFrame(()=>img.classList.remove('waiting'));
+            setTimeout(()=>{if (img===cover.lastElementChild) cover.replaceChildren(img)},500);
+          };
+          img.onerror=()=>{img.onerror=null;img.src=item.grid};
+          cover.querySelectorAll('.waiting').forEach(el=>el.remove());
+          cover.append(img);
+          img.src=portrait(item);
+        }
+        measure();
+        loadNeighbors();
+        watchImages(rail);
+        rail.addEventListener('scroll',()=>{
+          setSlide(Math.round((rail.scrollLeft+inset)/step));
+          clearTimeout(endTimer);
+          endTimer=setTimeout(()=>{
+            if (slot===0 || slot===cells.length-1){
+              setSlide(slide+1);
+              position(slot);
+            }
+          },150);
+        },{passive:true});
+        cells.forEach((cell,i)=>cell.addEventListener('click',e=>{
+          if(i!==slot){e.preventDefault(); position(i,true)}
+        }));
+        const move = direction => position(Math.max(0,Math.min(cells.length-1,slot+direction)),true);
+        cover.addEventListener('pointerdown',e=>{
+          if (!e.isPrimary) return;
+          pointer=[e.clientX,e.clientY];
+          blockClick=false;
+        });
+        cover.addEventListener('pointercancel',()=>pointer=null);
+        cover.addEventListener('pointerup',e=>{
+          if (!pointer || !e.isPrimary) return;
+          const dx=pointer[0]-e.clientX, dy=pointer[1]-e.clientY;
+          pointer=null;
+          if (Math.max(Math.abs(dx),Math.abs(dy))<28) return;
+          blockClick=true;
+          move(Math.sign(Math.abs(dx)>Math.abs(dy)?dx:dy));
+        });
+        cover.addEventListener('click',e=>{
+          if (blockClick && e.detail) e.preventDefault();
+          blockClick=false;
+        });
+        stage.addEventListener('wheel',e=>{
+          const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+          if (Math.abs(delta)<8 || performance.now()-wheelAt<540 || e.ctrlKey) return;
+          wheelAt=performance.now();move(Math.sign(delta));
+        },{passive:true});
+        const keys=e=>{
+          if (e.altKey || e.metaKey || e.ctrlKey) return;
+          if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+            e.preventDefault();move(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1);
+          }
+        };
+        window.addEventListener('keydown',keys);
+        const sizing = new ResizeObserver(measure);
+        sizing.observe(stage);
+        const rotate=()=>{cover.lastElementChild.src=portrait(items[slide])};
+        wide.addEventListener('change',rotate);
+        cleanup=()=>{sizing.disconnect();wide.removeEventListener('change',rotate);window.removeEventListener('keydown',keys);clearTimeout(endTimer)};
+      }
+      function work() {
+        return '<section class="grid-page">'+items.map((item,i)=>{
+          const anim=COVERS['project-'+item.n]?.anim;
+          return `<a class="tile${i===0?' lit':''}" href="${link(item)}" ${target} aria-label="${title(item)}">
+            ${frame(item)}<img alt="" decoding="async" data-src="${item.grid}" ${anim?'data-anim="'+anim+'"':''}>
+          </a>`;
+        }).join('')+'</section>';
+      }
+      function bindWork() {
+        watchImages(root);
+        const tiles=[...root.querySelectorAll('.tile')];
+        let current, tick;
+        const highlight=()=>{
+          tick=0;
+          const y=Math.min(innerHeight*.29,innerWidth*.58);
+          let tile=tiles[0];
+          for(const el of tiles) if (el.getBoundingClientRect().top<=y) tile=el;
+          if (tile===current) return;
+          (current || tiles[0]).classList.remove('lit');
+          current=tile;
+          tile.classList.add('lit');
+          const img=tile.querySelector('[data-anim]');
+          if (img && !reduce.matches && !navigator.connection?.saveData) {
+            delete img.dataset.src;
+            img.src=img.dataset.anim;
+            delete img.dataset.anim;
+          }
+        };
+        const schedule=()=>{if (!tick) tick=requestAnimationFrame(highlight)};
+        highlight();
+        window.addEventListener('scroll',schedule,{passive:true});
+        window.addEventListener('resize',schedule);
+        cleanup=()=>{window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(tick)};
+      }
+      function indexView() {
+        return '<section class="index-page mono">'+items.map(item=>
+          `<a class="list-row" href="${link(item)}" ${target} aria-label="${title(item)}"><span>${item.brand}</span><span>${item.headline}</span></a>`).join('')+'</section>';
+      }
+      function info() {
+        const social=[...mobileNavMount.querySelectorAll('a[href^="https://"]')].map(a=>a.outerHTML).join('');
+        return `<section class="about">
+          <img class="about-logo" src="buff-gallery-v1/logo-360.webp" alt="Buff Store Studio">
+          <p>BuffStore Studio</p>
+          <span class="mono">Locations</span>
+          <p>Sichuan, China<br>Seoul, Korea<br>Tokyo, Japan</p>
+          <span class="mono">Links</span>
+          <div class="social">${social}</div>
+          <span class="mono">©2026 Buff Store Studio</span>
+        </section>`;
+      }
+      function detail(item) {
+        const p=PROJECTS['project-'+item.n];
+        const banner=p.videoFirst?`<div class="detail-hero"><img src="${item.grid}" fetchpriority="high" alt="${title(item)}"></div>`:'';
+        const next=items[wrap(items.indexOf(item)+1)];
+        return `<article class="case" aria-label="${title(item)}">${frame(item)}${banner}${renderDetailPage(p)}
+          <footer class="case-end mono">${jump('work','← Work',false)}<a href="${link(next)}">Next / ${next.brand} →</a></footer>
+        </article>`;
+      }
+      function draw() {
+        cleanup(); cleanup=()=>{};
+        const {item,view}=route();
+        activeScreen=view;
+        stopAndClearVideos(allProjectsShell);
+        stopAndClearVideos(root);
+        document.title=(item ? PROJECTS['project-'+item.n].title : pages[view])+(view==='home'?'':' | BuffStore Studio');
+        const content={home,work,list:indexView,info,detail:()=>detail(item),films:()=>'<section class="films"></section>'}[view]();
+        root.innerHTML=content+nav(view);
+        window.scrollTo({top:0,behavior:'instant'});
+        if (view==='home') bindHome();
+        if (view==='work') bindWork();
+        if (view==='detail') { watchImages(root);wireTextFile(root); }
+        if (view==='films') {
+          root.querySelector('.films').append(allProjectsShell);
+          allProjectsShell.innerHTML=renderAllProjectsPage();
+          bindAllProjectsVideos();
+        }
+      }
+      mobileNavMount.innerHTML=renderNav();
+      root.addEventListener('click',e=>{
+        const a=e.target.closest('a[data-screen]');
+        if(!a || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        if (activeScreen===a.dataset.screen) {
+          window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});return;
+        }
+        history.pushState(null,'',a.href);
+        draw();
+      });
+      window.addEventListener('popstate',draw);
+      draw();
+    }
+
+
+    if (phoneLayout.matches) mountPhone();
+    else mount();
+    phoneLayout.addEventListener('change',()=>location.reload());
+
+  </script>
+</body>
+</html>

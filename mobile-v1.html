@@ -412,6 +412,24 @@
   #studio .stage-cover { position:absolute; inset:0; touch-action:pinch-zoom; -webkit-touch-callout:none; }
   #studio .stage-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .44s ease; pointer-events:none; }
   #studio .stage-cover img.waiting { opacity:0; }
+  #studio .stage-loop {
+    position:absolute; inset:0; width:100%; height:100%; display:block;
+    object-fit:cover; pointer-events:none; opacity:0; transition:opacity .35s ease;
+  }
+  #studio .has-video .stage-loop { opacity:1; }
+  #studio .stage-loop::-webkit-media-controls { display:none!important; }
+  #studio .stage.still-motion .stage-cover img { animation:studio-zoom 9s ease-in-out infinite alternate; }
+  @keyframes studio-zoom { from { transform:scale(1) } to { transform:scale(1.095) } }
+  #studio .motion-control {
+    position:absolute; right:var(--right); bottom:var(--safe); display:grid;
+    place-items:center; width:26px; height:21px; background:black; color:white;
+  }
+  #studio .motion-control::before { content:''; position:absolute; inset:-11px -9px; }
+  #studio .motion-control span { width:7px; height:9px; border-inline:2px solid currentColor; }
+  #studio .motion-control.paused span {
+    width:0; height:0; margin-left:2px; border:5px solid transparent;
+    border-right:0; border-left:8px solid currentColor;
+  }
   #studio .rail {
     position:absolute; inset:auto 0 calc(var(--safe) + 37px);
     display:flex; height:calc(var(--film) + 46px); align-items:end;
@@ -473,6 +491,10 @@
   #studio .films .video-meta { color:#111; }
   #studio .films .video-meta .cn { color:#555; }
   #studio .films .video-poster::after { color:white; }
+}
+@media (max-width:900px) and (min-aspect-ratio:4/5) {
+  #studio .stage-loop { object-fit:contain; }
+  #studio .stage.has-video .stage-cover img { filter:blur(16px) brightness(.5); transform:scale(1.12); }
 }
 @media (max-width:900px) and (max-height:460px) {
   #studio { --film:clamp(42px,14dvh,64px); }
@@ -1258,13 +1280,119 @@
             <img src="${portrait(item)}" alt="${title(item)}" fetchpriority="high" draggable="false">
           </a>
           <div class="rail" aria-label="左右滑动切换作品">${strip}</div>
+          <button type="button" class="motion-control" aria-label="暂停背景" title="暂停背景"><span aria-hidden="true"></span></button>
         </section>`;
+      }
+      // Only one silent, inline preview is attached, and only on the mobile home screen.
+      let motionPreference = null;
+      function bindBackground(stage,rail) {
+        const control=stage.querySelector('.motion-control');
+        const hasClip=new Set([23,22,19,20,21,18,17,16,15,0,14,3,6,12,2,7,11,4,10]);
+        const permitted=()=>motionPreference ?? !(reduce.matches || navigator.connection?.saveData);
+        let video=null,timer,blocked=false,disposed=false;
+        function updateControl() {
+          const running=permitted() && !blocked;
+          control.classList.toggle('paused',!running);
+          control.title=running?'暂停背景':'播放背景';
+          control.setAttribute('aria-label',control.title);
+          stage.classList.toggle('still-motion',!hasClip.has(items[slide].n) && running);
+        }
+        function release() {
+          clearTimeout(timer);
+          stage.classList.remove('has-video');
+          if (!video) return;
+          const old=video;
+          video=null;
+          old.pause();
+          old.remove();
+          old.removeAttribute('src');
+          old.load();
+        }
+        function start() {
+          clearTimeout(timer);
+          if (disposed || document.hidden || !permitted() || blocked || !hasClip.has(items[slide].n)) return;
+          if (!video) {
+            const v=document.createElement('video');
+            video=v;
+            v.className='stage-loop';
+            v.setAttribute('aria-hidden','true');
+            v.setAttribute('muted','');
+            v.setAttribute('playsinline','');
+            v.setAttribute('webkit-playsinline','');
+            v.defaultMuted=true;
+            v.muted=true;
+            v.autoplay=true;
+            v.loop=true;
+            v.playsInline=true;
+            v.disablePictureInPicture=true;
+            v.addEventListener('playing',()=>{
+              if (video!==v) return;
+              if (!permitted() || document.hidden) {v.pause();return;}
+              const reveal=()=>{
+                if(video===v && !v.paused) stage.classList.add('has-video');
+              };
+              if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(reveal);
+              else requestAnimationFrame(reveal);
+            });
+            v.addEventListener('error',()=>{
+              if(video!==v) return;
+              blocked=true;
+              release();
+              updateControl();
+            });
+            stage.insertBefore(v,rail);
+            v.src='buff-mobile-v1/loop-'+items[slide].n+'.mp4';
+          }
+          const current=video;
+          current.play().catch(error=>{
+            if (video!==current || document.hidden || !permitted() || error.name==='AbortError') return;
+            blocked=true;
+            release();
+            updateControl();
+          });
+        }
+        function change() {
+          release();
+          blocked=false;
+          updateControl();
+          // Skip transient frames while the filmstrip is being dragged.
+          if(permitted()) timer=setTimeout(start,240);
+        }
+        function suspend() {
+          clearTimeout(timer);
+          video?.pause();
+        }
+        function visibility() {
+          if (document.hidden) suspend();
+          else start();
+        }
+        control.addEventListener('click',()=>{
+          motionPreference=blocked || !permitted();
+          blocked=false;
+          updateControl();
+          if(permitted()) start();
+          else suspend();
+        });
+        document.addEventListener('visibilitychange',visibility);
+        window.addEventListener('pagehide',suspend);
+        window.addEventListener('pageshow',visibility);
+        reduce.addEventListener('change',change);
+        change();
+        return {change, destroy(){
+          disposed=true;
+          release();
+          document.removeEventListener('visibilitychange',visibility);
+          window.removeEventListener('pagehide',suspend);
+          window.removeEventListener('pageshow',visibility);
+          reduce.removeEventListener('change',change);
+        }};
       }
       function bindHome() {
         const stage = root.querySelector('.stage');
         const rail = root.querySelector('.rail');
         const cells = [...rail.children];
         const cover = root.querySelector('.stage-cover');
+        const background = bindBackground(stage,rail);
         let slot=slide+1, step, inset, endTimer, wheelAt=-Infinity, pointer, blockClick=false;
         function loadNeighbors() {
           for (const i of [slot-1, slot, slot+1]) {
@@ -1288,6 +1416,7 @@
           const next=wrap(i-1);
           if (slide===next) return;
           slide=next;
+          background.change();
           const item=items[next];
           cover.href=link(item);
           cover.setAttribute('aria-label',PROJECTS['project-'+item.n].title+'（在新标签页打开）');
@@ -1356,7 +1485,7 @@
         sizing.observe(stage);
         const rotate=()=>{cover.lastElementChild.src=portrait(items[slide])};
         wide.addEventListener('change',rotate);
-        cleanup=()=>{sizing.disconnect();wide.removeEventListener('change',rotate);window.removeEventListener('keydown',keys);clearTimeout(endTimer)};
+        cleanup=()=>{background.destroy();sizing.disconnect();wide.removeEventListener('change',rotate);window.removeEventListener('keydown',keys);clearTimeout(endTimer)};
       }
       function work() {
         return '<section class="grid-page">'+items.map((item,i)=>{

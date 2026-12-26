@@ -7,9 +7,17 @@
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="buff-gallery-v1/project-23-640.webp 640w, buff-gallery-v1/project-23-960.webp 960w, buff-gallery-v1/project-23-1440.webp 1440w" imagesizes="(max-width: 900px) calc(82vw - 29.52px), (max-width: 1660px) max(296px, calc(41vw - 207px)), 540px">
   </template>
   <script>
+    const phoneLayout=matchMedia('(max-width: 900px)');
     const projectNumber = new URLSearchParams(location.search).get('project');
     const initialProjectId = projectNumber === null ? '' : 'project-' + projectNumber;
-    if (initialProjectId) document.documentElement.classList.add('opening-project');
+    if (phoneLayout.matches) {
+      if (!initialProjectId && !new URLSearchParams(location.search).has('view')) {
+        const pre = document.createElement('link');
+        pre.rel='preload';pre.as='image';pre.media='(orientation:portrait)';pre.href='buff-mobile-v1/portrait-23.webp';
+        document.head.append(pre);
+      }
+    }
+    else if (initialProjectId) document.documentElement.classList.add('opening-project');
     else document.head.append(document.getElementById('galleryPreload').content);
   </script>
   <title>BuffStore Studio</title>
@@ -369,8 +377,140 @@
       .allprojects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
     }
   </style>
+  <style>
+#studio { display:none; }
+@media (max-width:900px) {
+  html { scroll-behavior:auto; }
+  body { background:white; color:#080808; }
+  body > .page, body > .mobile-header { display:none; }
+  #studio {
+    display:block;
+    --safe: max(16px,env(safe-area-inset-bottom,0px));
+    --top: max(16px,env(safe-area-inset-top,0px));
+    --side: max(16px,env(safe-area-inset-left,0px));
+    --right: max(16px,env(safe-area-inset-right,0px));
+    --mono: 'SpaceMonoCustom','Courier New',monospace;
+    --film: clamp(52px,16vw,112px);
+    --step: max(100vw, calc(6.75 * var(--film)));
+    --inset: min(23vw,112px);
+    min-height:100dvh;
+  }
+  #studio a, #studio button { cursor:pointer; -webkit-tap-highlight-color:transparent; color:inherit; }
+  #studio :focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+  #studio .mono { font:400 12px/1.1 var(--mono); letter-spacing:-.035em; text-transform:uppercase; }
+  #studio .dock { position:fixed; z-index:30; left:var(--side); bottom:var(--safe); color:white; font-size:12px; }
+  #studio .dock-line { display:flex; align-items:center; width:198px; background:#000; padding:0 6px; justify-content:space-between; }
+  #studio .dock-line a { display:flex; align-items:center; min-height:21px; position:relative; color:#acacac; white-space:nowrap; }
+  #studio .dock-line a[aria-current] { color:#fff; font-weight:bold; }
+  #studio .dock-line a::before { position:absolute; inset:-9px -5px; content:''; }
+  #studio .dock-line.options { width:156px; margin-left:84px; }
+  #studio .dock-line.options a::before { inset:-8px -5px 0; }
+  #studio .options + .dock-line a::before { top:0; }
+  #studio .dock-line i { color:#fff; font-style:normal; }
+  #studio .stage { position:fixed; inset:0; background:#101010; overflow:hidden; user-select:none; -webkit-user-select:none; }
+  #studio .stage-cover { position:absolute; inset:0; touch-action:pinch-zoom; -webkit-touch-callout:none; }
+  #studio .stage-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .44s ease; pointer-events:none; }
+  #studio .stage-cover img.waiting { opacity:0; }
+  #studio .stage-loop {
+    position:absolute; inset:0; width:100%; height:100%; display:block;
+    object-fit:cover; pointer-events:none; opacity:0; transition:opacity .35s ease;
+  }
+  #studio .has-video .stage-loop { opacity:1; }
+  #studio .stage-loop::-webkit-media-controls { display:none!important; }
+  #studio .stage.still-motion .stage-cover img { animation:studio-zoom 9s ease-in-out infinite alternate; }
+  @keyframes studio-zoom { from { transform:scale(1) } to { transform:scale(1.095) } }
+  #studio .motion-control {
+    position:absolute; right:var(--right); bottom:var(--safe); display:grid;
+    place-items:center; width:26px; height:21px; background:black; color:white;
+  }
+  #studio .motion-control::before { content:''; position:absolute; inset:-11px -9px; }
+  #studio .motion-control span { width:7px; height:9px; border-inline:2px solid currentColor; }
+  #studio .motion-control.paused span {
+    width:0; height:0; margin-left:2px; border:5px solid transparent;
+    border-right:0; border-left:8px solid currentColor;
+  }
+  #studio .rail {
+    position:absolute; inset:auto 0 calc(var(--safe) + 37px);
+    display:flex; height:calc(var(--film) + 46px); align-items:end;
+    overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none;
+    scroll-padding-left:var(--inset); overscroll-behavior-x:contain;
+    touch-action:pan-x pinch-zoom;
+  }
+  #studio .rail::-webkit-scrollbar { display:none; }
+  #studio .cell { display:block; flex:0 0 var(--step); scroll-snap-align:start; scroll-snap-stop:always; height:100%; position:relative; }
+  #studio .cell:first-child { scroll-snap-align:end; }
+  #studio .cell img { display:block; position:absolute; inset:auto 0 0; height:var(--film); width:100%; object-fit:cover; pointer-events:none; background:#161616; }
+  #studio .cell:not([aria-current]) img { filter:brightness(.67); }
+  #studio .cell::after { position:absolute; left:0; top:calc(46px - 18px); bottom:-72px; border-left:1px solid #ffffff60; content:''; pointer-events:none; }
+  #studio .cell-label { display:inline-flex; gap:9px; background:#000; color:white; align-items:center; padding:3px 7px;
+    position:absolute; left:0; bottom:calc(var(--film) + 18px); white-space:nowrap; opacity:0; transition:opacity .24s; }
+  #studio .cell-label span { color:#adadad; }
+  #studio .cell[aria-current] .cell-label { opacity:1; }
+  #studio .frame-title { position:absolute; display:flex; align-items:center; justify-content:space-between; gap:6px;
+    z-index:3; left:var(--side); right:var(--right); top:16px; background:white; color:black; min-height:19px; padding:3px 6px; }
+  #studio .frame-title span:last-child { text-align:right; }
+  #studio .grid-page { background:#000; padding-bottom:calc(64px + var(--safe)); }
+  #studio .tile { position:relative; display:block; aspect-ratio:10/7; overflow:hidden; background:#101010; }
+  #studio .tile img { width:100%; height:100%; object-fit:cover; }
+  #studio .tile:first-child img { object-position:39% center; }
+  #studio .tile::after { content:''; background:#000; opacity:.43; position:absolute; inset:0; transition:opacity .38s; }
+  #studio .tile .frame-title { opacity:.58; transition:opacity .38s; }
+  #studio .tile.lit::after,#studio .tile:focus-visible::after { opacity:0; }
+  #studio .tile.lit .frame-title,#studio .tile:focus-visible .frame-title { opacity:1; }
+  #studio .index-page { padding:var(--top) var(--right) calc(94px + var(--safe)) var(--side); }
+  #studio .list-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:10px 0; border-bottom:1px solid #ccc; }
+  #studio .list-row span:last-child { text-align:right; color:#555; }
+  #studio .list-row:first-child { border-top:1px solid #111; }
+  #studio .list-row:active { background:#111; color:white; }
+  #studio .list-row:active span { color:inherit; }
+  #studio .about { padding:var(--top) var(--right) calc(80px + var(--safe)) var(--side); }
+  #studio .about-logo { filter:invert(1); width:104px; margin-bottom:42px; }
+  #studio .about p, #studio .detail-copy { color:#070707; font:400 clamp(19px,5.12vw,28px)/1.26 'Helvetica Neue',Arial,sans-serif; letter-spacing:-.035em; }
+  #studio .about .mono { display:block; margin:56px 0 16px; }
+  #studio .about .social { font-size:14px; line-height:2.05; text-transform:uppercase; font-weight:600; }
+  #studio .about .social a { display:block; width:fit-content; }
+  #studio .case { position:relative; padding-bottom:calc(72px + var(--safe)); min-height:100dvh; }
+  #studio .case .frame-title { position:fixed; top:var(--top); }
+  #studio .case .detail-intro { display:flex; flex-direction:column; gap:0; margin:0; }
+  #studio .case .detail-heading, #studio .case .detail-back, #studio .detail-video-label { display:none; }
+  #studio .case .detail-hero img { width:100%; max-height:88svh; object-fit:cover; }
+  #studio .case .detail-block { margin:0; }
+  #studio .case .detail-two-col { gap:0; }
+  #studio .case .detail-copy { max-width:none; white-space:pre-line; font-size:clamp(18px,4.95vw,25px); letter-spacing:-.025em; line-height:1.37; overflow-wrap:anywhere; padding:clamp(56px,18vw,90px) var(--right) clamp(56px,18vw,90px) var(--side); }
+  #studio .case .detail-copy:lang(zh-CN) { line-height:1.45; }
+  #studio .case .detail-block:has(video) { padding:0 12.5% 16vw; }
+  #studio .case .detail-two-col:has(video) { gap:16px; }
+  #studio .case video { width:100%; display:block; background:#090909; }
+  #studio .case .detail-block > img { width:100%; height:auto; }
+  #studio .case-end { padding:36px var(--side); display:flex; justify-content:space-between; align-items:center; }
+  #studio .case-end a { padding:12px 0; }
+  #studio .films .allprojects-heading, #studio .films .detail-back { display:none; }
+  #studio .films { padding:var(--top) var(--right) calc(90px + var(--safe)) var(--side); }
+  #studio .films .detail-shell { padding:0; }
+  #studio .films .video-meta { color:#111; }
+  #studio .films .video-meta .cn { color:#555; }
+  #studio .films .video-poster::after { color:white; }
+}
+@media (max-width:900px) and (min-aspect-ratio:4/5) {
+  #studio .stage-loop { object-fit:contain; }
+  #studio .stage.has-video .stage-cover img { filter:blur(16px) brightness(.5); transform:scale(1.12); }
+}
+@media (max-width:900px) and (max-height:460px) {
+  #studio { --film:clamp(42px,14dvh,64px); }
+  #studio .rail { bottom:calc(var(--safe) + 33px); }
+  #studio .cell-label { bottom:calc(var(--film) + 10px); }
+}
+@media (max-width:360px) {
+  #studio { --inset:14vw; }
+  #studio .mono { font-size:11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #studio *, #studio *::after { transition:none!important; }
+}
+  </style>
 </head>
 <body>
+  <main id="studio"></main>
   <header class="mobile-header">
     <div class="mobile-bar">
       <a class="mobile-logo js-home" aria-label="Buff Store Studio Home"><img width="5318" height="3397" decoding="async" data-original="logo2-black-ezgif.com-png-to-webp-converter.webp" src="buff-gallery-v1/logo-360.webp" alt="Buff Store Studio logo"></a>
@@ -1098,7 +1238,351 @@
       "mcd01_LONG_.jpg": [800,1349,"buff-gallery-v1/project-5-800.webp"],
       "zaoan/4K带封面【成片】ZigZag 0521.mov.00_01_01_09.Still005.webp": [3840,2160,"buff-gallery-v1/project-18-1440.webp"]
     };
-    mount();
+    function mountPhone() {
+      const items = [{"n":23,"brand":"CHAONENG","headline":"XIAO ZHAN","grid":"buff-gallery-v1/project-23-960.webp"},{"n":22,"brand":"SKYPEOPLE","headline":"JIANG QIMING","grid":"buff-gallery-v1/project-22-960.webp"},{"n":19,"brand":"JAEGER-LECOULTRE","headline":"2026 CAMPAIGN","grid":"buff-gallery-v1/project-19-960.webp"},{"n":20,"brand":"PUBG","headline":"KUN","grid":"buff-gallery-v1/project-20-960.webp"},{"n":21,"brand":"LI-NING","headline":"LIREN 7","grid":"buff-gallery-v1/project-21-960.webp"},{"n":18,"brand":"ZAOAN","headline":"ZIGZAG","grid":"buff-gallery-v1/project-18-960.webp"},{"n":17,"brand":"DECORTÉ","headline":"AIGC 2026","grid":"buff-gallery-v1/project-17-960.webp"},{"n":16,"brand":"ANMUXI","headline":"2026","grid":"buff-gallery-v1/project-16-960.webp"},{"n":15,"brand":"LEGO","headline":"AIGC PRODUCTION","grid":"buff-gallery-v1/project-15-960.webp"},{"n":0,"brand":"CASH APP","headline":"RB 2026","grid":"buff-gallery-v1/still-140.webp"},{"n":14,"brand":"OLD PULTENEY","headline":"AIGC","grid":"buff-gallery-v1/project-14-960.webp"},{"n":3,"brand":"AIR & A-LIN","headline":"SKYLINE","grid":"buff-gallery-v1/project-3-640.webp"},{"n":6,"brand":"FU SHENG YI LING LONG","headline":"LUO YUNXI","grid":"buff-gallery-v1/project-6-800.webp"},{"n":12,"brand":"ANGELA CHANG","headline":"MUGGLE","grid":"buff-gallery-v1/project-12-800.webp"},{"n":2,"brand":"FLYCO","headline":"WANG YIBO","grid":"buff-gallery-v1/project-2-640.webp"},{"n":5,"brand":"MCDONALD’S","headline":"THE POWERPUFF GIRLS","grid":"buff-gallery-v1/project-5-800.webp"},{"n":7,"brand":"LI-NING","headline":"LIREN 6","grid":"buff-gallery-v1/project-7-800.webp"},{"n":11,"brand":"LI-NING","headline":"LIREN 5V2","grid":"buff-gallery-v1/project-11-638.webp"},{"n":4,"brand":"APPLE","headline":"WANG FEIFEI · RUNAWAY","grid":"buff-gallery-v1/project-4-640.webp"},{"n":10,"brand":"ANGELA CHANG","headline":"MIGUANG WORLD TOUR","grid":"buff-gallery-v1/project-10-800.webp"},{"n":8,"brand":"PANASONIC","headline":"HEATER 2025","grid":"buff-gallery-v1/project-8-800.webp"},{"n":13,"brand":"AROMEMANPO","headline":"馥郁满铺","grid":"buff-gallery-v1/project-13-960.webp"}];
+      const root = document.getElementById('studio');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const wrap = i => (i + items.length) % items.length;
+      const link = item => '?project=' + item.n;
+      const wide = matchMedia('(orientation:landscape)');
+      const portrait = item => wide.matches ? item.grid : 'buff-mobile-v1/portrait-' + item.n + '.webp';
+      const target = 'target="_blank" rel="noopener"';
+      const title = item => escapeAttr(PROJECTS['project-' + item.n].title);
+      const frame = item => `<span class="frame-title mono"><span>${item.brand}</span><span>${item.headline}</span></span>`;
+      const pages = {home:'BuffStore Studio',work:'Work',list:'Index',info:'Info',films:'All Projects'};
+      const validPage = name => Object.prototype.hasOwnProperty.call(pages,name);
+      const path = view => location.pathname + (view === 'home' ? '' : '?view=' + view);
+      const jump = (view,name,active) => `<a href="${path(view)}" data-screen="${view}" ${active ? 'aria-current="page"' : ''}>${name}</a>`;
+      let slide = 0;
+      let cleanup = () => {};
+      let activeScreen;
+      const route = () => {
+        const query = new URLSearchParams(location.search);
+        const item = items.find(entry => String(entry.n) === query.get('project'));
+        const view = query.get('view');
+        return { item, view:item ? 'detail' : validPage(view) ? view : 'home' };
+      };
+      function nav(view) {
+        const inWork = ['work','list','films'].includes(view);
+        const modes = inWork ? `<div class="dock-line options">${jump('work','Grid',view==='work')}<i>/</i>${jump('list','List',view==='list')}<i>/</i>${jump('films','Films',view==='films')}</div>` : '';
+        return `<nav class="dock mono" aria-label="网站导航">${modes}<div class="dock-line">${jump('home','BuffStore',view==='home')}${jump('work','Work',inWork || view==='detail')}${jump('info','Info',view==='info')}</div></nav>`;
+      }
+      function home() {
+        const strip = [items.at(-1),...items,items[0]].map((item,i) =>
+          `<a class="cell" href="${link(item)}" ${target} draggable="false" aria-label="${title(item)}" ${i===slide+1?'aria-current="true"':''}>
+            <span class="cell-label mono">${item.brand} <span>${item.headline}</span></span>
+            <img draggable="false" alt="" width="864" height="128" data-src="buff-mobile-v1/strip-${item.n}.webp">
+          </a>`).join('');
+        const item=items[slide];
+        return `<section class="stage">
+          <a class="stage-cover" draggable="false" href="${link(item)}" ${target} aria-label="${title(item)}（在新标签页打开）">
+            <img src="${portrait(item)}" alt="${title(item)}" fetchpriority="high" draggable="false">
+          </a>
+          <div class="rail" aria-label="左右滑动切换作品">${strip}</div>
+          <button type="button" class="motion-control" aria-label="暂停背景" title="暂停背景"><span aria-hidden="true"></span></button>
+        </section>`;
+      }
+      // Only one silent, inline preview is attached, and only on the mobile home screen.
+      let motionPreference = null;
+      function bindBackground(stage,rail) {
+        const control=stage.querySelector('.motion-control');
+        const hasClip=new Set([23,22,19,20,21,18,17,16,15,0,14,3,6,12,2,7,11,4,10]);
+        const permitted=()=>motionPreference ?? !(reduce.matches || navigator.connection?.saveData);
+        let video=null,timer,blocked=false,disposed=false;
+        function updateControl() {
+          const running=permitted() && !blocked;
+          control.classList.toggle('paused',!running);
+          control.title=running?'暂停背景':'播放背景';
+          control.setAttribute('aria-label',control.title);
+          stage.classList.toggle('still-motion',!hasClip.has(items[slide].n) && running);
+        }
+        function release() {
+          clearTimeout(timer);
+          stage.classList.remove('has-video');
+          if (!video) return;
+          const old=video;
+          video=null;
+          old.pause();
+          old.remove();
+          old.removeAttribute('src');
+          old.load();
+        }
+        function start() {
+          clearTimeout(timer);
+          if (disposed || document.hidden || !permitted() || blocked || !hasClip.has(items[slide].n)) return;
+          if (!video) {
+            const v=document.createElement('video');
+            video=v;
+            v.className='stage-loop';
+            v.setAttribute('aria-hidden','true');
+            v.setAttribute('muted','');
+            v.setAttribute('playsinline','');
+            v.setAttribute('webkit-playsinline','');
+            v.defaultMuted=true;
+            v.muted=true;
+            v.autoplay=true;
+            v.loop=true;
+            v.playsInline=true;
+            v.disablePictureInPicture=true;
+            v.addEventListener('playing',()=>{
+              if (video!==v) return;
+              if (!permitted() || document.hidden) {v.pause();return;}
+              const reveal=()=>{
+                if(video===v && !v.paused) stage.classList.add('has-video');
+              };
+              if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(reveal);
+              else requestAnimationFrame(reveal);
+            });
+            v.addEventListener('error',()=>{
+              if(video!==v) return;
+              blocked=true;
+              release();
+              updateControl();
+            });
+            stage.insertBefore(v,rail);
+            v.src='buff-mobile-v1/loop-'+items[slide].n+'.mp4';
+          }
+          const current=video;
+          current.play().catch(error=>{
+            if (video!==current || document.hidden || !permitted() || error.name==='AbortError') return;
+            blocked=true;
+            release();
+            updateControl();
+          });
+        }
+        function change() {
+          release();
+          blocked=false;
+          updateControl();
+          // Skip transient frames while the filmstrip is being dragged.
+          if(permitted()) timer=setTimeout(start,240);
+        }
+        function suspend() {
+          clearTimeout(timer);
+          video?.pause();
+        }
+        function visibility() {
+          if (document.hidden) suspend();
+          else start();
+        }
+        control.addEventListener('click',()=>{
+          motionPreference=blocked || !permitted();
+          blocked=false;
+          updateControl();
+          if(permitted()) start();
+          else suspend();
+        });
+        document.addEventListener('visibilitychange',visibility);
+        window.addEventListener('pagehide',suspend);
+        window.addEventListener('pageshow',visibility);
+        reduce.addEventListener('change',change);
+        change();
+        return {change, destroy(){
+          disposed=true;
+          release();
+          document.removeEventListener('visibilitychange',visibility);
+          window.removeEventListener('pagehide',suspend);
+          window.removeEventListener('pageshow',visibility);
+          reduce.removeEventListener('change',change);
+        }};
+      }
+      function bindHome() {
+        const stage = root.querySelector('.stage');
+        const rail = root.querySelector('.rail');
+        const cells = [...rail.children];
+        const cover = root.querySelector('.stage-cover');
+        const background = bindBackground(stage,rail);
+        let slot=slide+1, step, inset, endTimer, wheelAt=-Infinity, pointer, blockClick=false;
+        function loadNeighbors() {
+          for (const i of [slot-1, slot, slot+1]) {
+            if (cells[i]) loadImage(cells[i].querySelector('img'));
+          }
+        }
+        function position(i, smooth=false) {
+          rail.scrollTo({left:Math.max(0,i*step-inset),behavior:smooth && !reduce.matches?'smooth':'instant'});
+        }
+        function measure() {
+          step=cells[0].getBoundingClientRect().width;
+          inset=parseFloat(getComputedStyle(rail).scrollPaddingLeft);
+          position(slot);
+        }
+        function setSlide(i) {
+          if (i===slot || !cells[i]) return;
+          cells[slot].removeAttribute('aria-current');
+          slot=i;
+          loadNeighbors();
+          cells[i].setAttribute('aria-current','true');
+          const next=wrap(i-1);
+          if (slide===next) return;
+          slide=next;
+          background.change();
+          const item=items[next];
+          cover.href=link(item);
+          cover.setAttribute('aria-label',PROJECTS['project-'+item.n].title+'（在新标签页打开）');
+          const img=new Image();
+          img.className='waiting';
+          img.alt=PROJECTS['project-'+item.n].title;
+          img.draggable=false;
+          img.onload=()=>{
+            if (img !== cover.lastElementChild) return;
+            requestAnimationFrame(()=>img.classList.remove('waiting'));
+            setTimeout(()=>{if (img===cover.lastElementChild) cover.replaceChildren(img)},500);
+          };
+          img.onerror=()=>{img.onerror=null;img.src=item.grid};
+          cover.querySelectorAll('.waiting').forEach(el=>el.remove());
+          cover.append(img);
+          img.src=portrait(item);
+        }
+        measure();
+        loadNeighbors();
+        watchImages(rail);
+        rail.addEventListener('scroll',()=>{
+          setSlide(Math.round((rail.scrollLeft+inset)/step));
+          clearTimeout(endTimer);
+          endTimer=setTimeout(()=>{
+            if (slot===0 || slot===cells.length-1){
+              setSlide(slide+1);
+              position(slot);
+            }
+          },150);
+        },{passive:true});
+        cells.forEach((cell,i)=>cell.addEventListener('click',e=>{
+          if(i!==slot){e.preventDefault(); position(i,true)}
+        }));
+        const move = direction => position(Math.max(0,Math.min(cells.length-1,slot+direction)),true);
+        cover.addEventListener('pointerdown',e=>{
+          if (!e.isPrimary) return;
+          pointer=[e.clientX,e.clientY];
+          blockClick=false;
+        });
+        cover.addEventListener('pointercancel',()=>pointer=null);
+        cover.addEventListener('pointerup',e=>{
+          if (!pointer || !e.isPrimary) return;
+          const dx=pointer[0]-e.clientX, dy=pointer[1]-e.clientY;
+          pointer=null;
+          if (Math.max(Math.abs(dx),Math.abs(dy))<28) return;
+          blockClick=true;
+          move(Math.sign(Math.abs(dx)>Math.abs(dy)?dx:dy));
+        });
+        cover.addEventListener('click',e=>{
+          if (blockClick && e.detail) e.preventDefault();
+          blockClick=false;
+        });
+        stage.addEventListener('wheel',e=>{
+          const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+          if (Math.abs(delta)<8 || performance.now()-wheelAt<540 || e.ctrlKey) return;
+          wheelAt=performance.now();move(Math.sign(delta));
+        },{passive:true});
+        const keys=e=>{
+          if (e.altKey || e.metaKey || e.ctrlKey) return;
+          if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+            e.preventDefault();move(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1);
+          }
+        };
+        window.addEventListener('keydown',keys);
+        const sizing = new ResizeObserver(measure);
+        sizing.observe(stage);
+        const rotate=()=>{cover.lastElementChild.src=portrait(items[slide])};
+        wide.addEventListener('change',rotate);
+        cleanup=()=>{background.destroy();sizing.disconnect();wide.removeEventListener('change',rotate);window.removeEventListener('keydown',keys);clearTimeout(endTimer)};
+      }
+      function work() {
+        return '<section class="grid-page">'+items.map((item,i)=>{
+          const anim=COVERS['project-'+item.n]?.anim;
+          return `<a class="tile${i===0?' lit':''}" href="${link(item)}" ${target} aria-label="${title(item)}">
+            ${frame(item)}<img alt="" decoding="async" data-src="${item.grid}" ${anim?'data-anim="'+anim+'"':''}>
+          </a>`;
+        }).join('')+'</section>';
+      }
+      function bindWork() {
+        watchImages(root);
+        const tiles=[...root.querySelectorAll('.tile')];
+        let current, tick;
+        const highlight=()=>{
+          tick=0;
+          const y=Math.min(innerHeight*.29,innerWidth*.58);
+          let tile=tiles[0];
+          for(const el of tiles) if (el.getBoundingClientRect().top<=y) tile=el;
+          if (tile===current) return;
+          (current || tiles[0]).classList.remove('lit');
+          current=tile;
+          tile.classList.add('lit');
+          const img=tile.querySelector('[data-anim]');
+          if (img && !reduce.matches && !navigator.connection?.saveData) {
+            delete img.dataset.src;
+            img.src=img.dataset.anim;
+            delete img.dataset.anim;
+          }
+        };
+        const schedule=()=>{if (!tick) tick=requestAnimationFrame(highlight)};
+        highlight();
+        window.addEventListener('scroll',schedule,{passive:true});
+        window.addEventListener('resize',schedule);
+        cleanup=()=>{window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(tick)};
+      }
+      function indexView() {
+        return '<section class="index-page mono">'+items.map(item=>
+          `<a class="list-row" href="${link(item)}" ${target} aria-label="${title(item)}"><span>${item.brand}</span><span>${item.headline}</span></a>`).join('')+'</section>';
+      }
+      function info() {
+        const social=[...mobileNavMount.querySelectorAll('a[href^="https://"]')].map(a=>a.outerHTML).join('');
+        return `<section class="about">
+          <img class="about-logo" src="buff-gallery-v1/logo-360.webp" alt="Buff Store Studio">
+          <p>BuffStore Studio</p>
+          <span class="mono">Locations</span>
+          <p>Sichuan, China<br>Seoul, Korea<br>Tokyo, Japan</p>
+          <span class="mono">Links</span>
+          <div class="social">${social}</div>
+          <span class="mono">©2026 Buff Store Studio</span>
+        </section>`;
+      }
+      function detail(item) {
+        const p=PROJECTS['project-'+item.n];
+        const banner=p.videoFirst?`<div class="detail-hero"><img src="${item.grid}" fetchpriority="high" alt="${title(item)}"></div>`:'';
+        const next=items[wrap(items.indexOf(item)+1)];
+        return `<article class="case" aria-label="${title(item)}">${frame(item)}${banner}${renderDetailPage(p)}
+          <footer class="case-end mono">${jump('work','← Work',false)}<a href="${link(next)}">Next / ${next.brand} →</a></footer>
+        </article>`;
+      }
+      function draw() {
+        cleanup(); cleanup=()=>{};
+        const {item,view}=route();
+        activeScreen=view;
+        stopAndClearVideos(allProjectsShell);
+        stopAndClearVideos(root);
+        document.title=(item ? PROJECTS['project-'+item.n].title : pages[view])+(view==='home'?'':' | BuffStore Studio');
+        const content={home,work,list:indexView,info,detail:()=>detail(item),films:()=>'<section class="films"></section>'}[view]();
+        root.innerHTML=content+nav(view);
+        window.scrollTo({top:0,behavior:'instant'});
+        if (view==='home') bindHome();
+        if (view==='work') bindWork();
+        if (view==='detail') { watchImages(root);wireTextFile(root); }
+        if (view==='films') {
+          root.querySelector('.films').append(allProjectsShell);
+          allProjectsShell.innerHTML=renderAllProjectsPage();
+          bindAllProjectsVideos();
+        }
+      }
+      mobileNavMount.innerHTML=renderNav();
+      root.addEventListener('click',e=>{
+        const a=e.target.closest('a[data-screen]');
+        if(!a || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        if (activeScreen===a.dataset.screen) {
+          window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});return;
+        }
+        history.pushState(null,'',a.href);
+        draw();
+      });
+      window.addEventListener('popstate',draw);
+      draw();
+    }
+
+
+    if (phoneLayout.matches) mountPhone();
+    else mount();
+    phoneLayout.addEventListener('change',()=>location.reload());
+
   </script>
 </body>
 </html>
